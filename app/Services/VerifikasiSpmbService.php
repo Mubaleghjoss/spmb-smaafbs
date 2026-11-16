@@ -171,7 +171,10 @@ class VerifikasiSpmbService
             ->count();
         $hasilTesMenunggu = \App\Models\SesiTes::whereIn('status', ['selesai', 'timeout'])
             ->whereHas('peserta')
-            ->where('status_verifikasi_tes', 'menunggu')
+            ->where(function ($status) {
+                $status->where('status_verifikasi_tes', 'menunggu')
+                    ->orWhereNull('status_verifikasi_tes');
+            })
             ->whereHas('tes', function ($q) {
                 $q->whereColumn('sesi_tes.nilai', '<', 'tes.nilai_lulus');
             })
@@ -191,11 +194,12 @@ class VerifikasiSpmbService
                         ->orWhere('status_kelulusan', 'menunggu');
                 });
         })->count();
-        // Badge menu mengikuti tindakan admin yang benar-benar bisa dikerjakan:
-        // pembayaran dengan bukti + review wawancara yang sudah dikirim
-        // + keputusan kelulusan. Formulir/hasil tes tetap di kartu statistik.
+        // Badge menu mengikuti seluruh tindakan admin yang benar-benar bisa dikerjakan:
+        // pembayaran dengan bukti, hasil tes menunggu, review wawancara,
+        // dan keputusan kelulusan.
         $totalAntreanMenunggu = $pembayaranMenunggu
             + $pelunasanMenunggu
+            + $hasilTesMenunggu
             + $wawancaraMenunggu
             + $kelulusanMenunggu;
 
@@ -249,6 +253,15 @@ class VerifikasiSpmbService
                             $q->lengkapUntukReview()
                                 ->whereNotNull('diisi_peserta_pada')
                                 ->where('hasil_wawancara', 'menunggu');
+                        });
+                })->orWhereHas('sesiTes', function ($sesi) {
+                    $sesi->whereIn('status', ['selesai', 'timeout'])
+                        ->where(function ($status) {
+                            $status->where('status_verifikasi_tes', 'menunggu')
+                                ->orWhereNull('status_verifikasi_tes');
+                        })
+                        ->whereHas('tes', function ($tes) {
+                            $tes->whereColumn('sesi_tes.nilai', '<', 'tes.nilai_lulus');
                         });
                 })->orWhereHas('tahapanSpmb', function ($tahap) {
                     $tahap->where('tahap_saat_ini', 7)
