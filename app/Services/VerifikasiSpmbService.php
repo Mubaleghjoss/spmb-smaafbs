@@ -6,6 +6,7 @@ use App\Models\FormulirSpmb;
 use App\Models\Pembayaran;
 use App\Models\Pengguna;
 use App\Models\Peserta;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 
@@ -194,14 +195,10 @@ class VerifikasiSpmbService
                         ->orWhere('status_kelulusan', 'menunggu');
                 });
         })->count();
-        // Badge menu mengikuti seluruh tindakan admin yang benar-benar bisa dikerjakan:
-        // pembayaran dengan bukti, hasil tes menunggu, review wawancara,
-        // dan keputusan kelulusan.
-        $totalAntreanMenunggu = $pembayaranMenunggu
-            + $pelunasanMenunggu
-            + $hasilTesMenunggu
-            + $wawancaraMenunggu
-            + $kelulusanMenunggu;
+        // Badge menu menghitung peserta unik dari query antrean yang sama
+        // dengan tabel, agar satu peserta dengan beberapa pekerjaan admin
+        // tidak terhitung lebih dari sekali.
+        $totalAntreanMenunggu = $this->queryAntreanMenunggu()->count();
 
         return [
             'pembayaran_menunggu' => $pembayaranMenunggu,
@@ -235,7 +232,25 @@ class VerifikasiSpmbService
      */
     public function ambilDaftarAntreanMenunggu(int $perHalaman = 15, ?string $cari = null): LengthAwarePaginator
     {
-        $query = Peserta::with(['tahapanSpmb', 'formulirSpmb', 'pembayaran', 'sesiTes.tes', 'wawancara'])
+        $query = $this->queryAntreanMenunggu()
+            ->with(['tahapanSpmb', 'formulirSpmb', 'pembayaran', 'sesiTes.tes', 'wawancara']);
+
+        if ($cari !== null && trim($cari) !== '') {
+            $query->where(function ($q) use ($cari) {
+                $q->where('nama', 'like', "%{$cari}%")
+                    ->orWhere('nomor_pendaftaran', 'like', "%{$cari}%");
+            });
+        }
+
+        return $query->latest()->paginate($perHalaman);
+    }
+
+    /**
+     * Query sumber tunggal untuk badge dan daftar antrean verifikasi.
+     */
+    private function queryAntreanMenunggu(): Builder
+    {
+        return Peserta::query()
             ->where(function ($q) {
                 $q->whereHas('pembayaran', function ($pembayaran) {
                     $pembayaran
@@ -271,15 +286,6 @@ class VerifikasiSpmbService
                         });
                 });
             });
-
-        if ($cari !== null && trim($cari) !== '') {
-            $query->where(function ($q) use ($cari) {
-                $q->where('nama', 'like', "%{$cari}%")
-                    ->orWhere('nomor_pendaftaran', 'like', "%{$cari}%");
-            });
-        }
-
-        return $query->latest()->paginate($perHalaman);
     }
 
     /**

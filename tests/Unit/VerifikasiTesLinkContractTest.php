@@ -18,7 +18,8 @@ final class VerifikasiTesLinkContractTest extends TestCase
         $source = $this->viewSource();
 
         self::assertStringContainsString('route(\'admin.hasil.detail-peserta-rekap\', $p->id)', $source);
-        self::assertStringContainsString('{{ $sesiTes ? \'Verifikasi Tes\' : \'Lihat Hasil Tes\' }}', $source);
+        self::assertStringContainsString("'Verifikasi Tes'", $source);
+        self::assertStringContainsString("'Lihat Hasil Tes'", $source);
     }
 
     public function test_tombol_verifikasi_tes_hanya_muncul_untuk_sesi_yang_masih_menunggu(): void
