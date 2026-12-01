@@ -1655,8 +1655,10 @@ class VerifikasiSpmbController extends Controller
             }
         }
 
-        // Semua tes selesai, lanjut ke tahap 5
-        app(\App\Services\SpmbService::class)->selesaikanTahapan($peserta, 4, $admin->id);
+        // Semua tes lulus, lewati wawancara dan lanjut langsung ke tahap 6.
+        $spmbService = app(\App\Services\SpmbService::class);
+        $spmbService->selesaikanTahapan($peserta, 4, $admin->id);
+        $spmbService->selesaikanTahapan($peserta, 5, $admin->id);
 
         return true;
     }

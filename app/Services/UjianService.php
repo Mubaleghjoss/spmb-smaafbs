@@ -277,9 +277,10 @@ class UjianService
             }
         }
         
-        // Semua tes selesai, lanjut ke tahap 5
+        // Semua tes lulus, lewati wawancara dan lanjut langsung ke tahap 6.
         $spmbService = app(SpmbService::class);
         $spmbService->selesaikanTahapan($peserta, 4);
+        $spmbService->selesaikanTahapan($peserta, 5);
         return true;
     }
 
