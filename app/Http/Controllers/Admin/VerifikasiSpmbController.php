@@ -649,7 +649,7 @@ class VerifikasiSpmbController extends Controller
         $jumlahLulusOtomatis = $this->prosesSesiTesLulusOtomatis();
 
         $sesiMenunggu = SesiTes::with(['peserta', 'tes'])
-            ->whereIn('status', ['selesai', 'timeout'])
+            ->where('status', 'selesai')
             ->where(function ($q) {
                 $q->where('status_verifikasi_tes', 'menunggu')
                   ->orWhereNull('status_verifikasi_tes');

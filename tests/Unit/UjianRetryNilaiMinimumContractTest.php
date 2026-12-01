@@ -30,4 +30,19 @@ class UjianRetryNilaiMinimumContractTest extends TestCase
         self::assertStringContainsString("->whereIn('status', ['selesai', 'timeout'])\n                ->latest('id')\n                ->first();", $controller);
         self::assertStringContainsString("\$diloloskan = \$sesiSelesai->status_verifikasi_tes === 'diloloskan';", $service);
     }
+
+    public function test_timeout_is_retryable_without_admin_and_never_advances_stage_four(): void
+    {
+        $service = file_get_contents(__DIR__ . '/../../app/Services/UjianService.php');
+        $controller = file_get_contents(__DIR__ . '/../../app/Http/Controllers/UjianController.php');
+        $view = file_get_contents(__DIR__ . '/../../resources/views/ujian/index.blade.php');
+        $admin = file_get_contents(__DIR__ . '/../../app/Http/Controllers/Admin/VerifikasiSpmbController.php');
+
+        self::assertStringContainsString("if (!\$isTimeout) {", $service);
+        self::assertStringContainsString("if (\$sesiSelesai->status === 'timeout')", $service);
+        self::assertStringContainsString("'bisa' => true", $service);
+        self::assertStringContainsString("\$status = 'kerjakan_ulang';", $controller);
+        self::assertStringContainsString('Sesi timeout dapat langsung diulang tanpa menunggu admin', $view);
+        self::assertStringContainsString("->where('status', 'selesai')", $admin);
+    }
 }

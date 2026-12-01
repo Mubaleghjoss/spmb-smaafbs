@@ -206,36 +206,8 @@
                                 <div class="fw-bold mb-1">
                                     <i class="bi bi-hourglass-bottom me-1"></i>Sesi berakhir karena waktu habis.
                                 </div>
-                                <p class="mb-2">Hasil tes belum dianggap final. Anda dapat mengajukan perpanjangan waktu atau ulang dari 0 kepada admin.</p>
+                                <p class="mb-0">Sesi timeout dapat langsung diulang tanpa menunggu admin. Histori percobaan sebelumnya tetap tersimpan.</p>
 
-                                @if($item['sesi_selesai']->permohonan_ulang_status === \App\Models\SesiTes::PERMOHONAN_ULANG_PENDING)
-                                    <span class="badge bg-warning text-dark">
-                                        <i class="bi bi-clock-history me-1"></i>Menunggu keputusan admin
-                                    </span>
-                                    <div class="mt-2 text-muted">Permohonan: {{ $item['sesi_selesai']->labelPermohonanUlangTipe() }}</div>
-                                @else
-                                    @if($item['sesi_selesai']->permohonan_ulang_status === \App\Models\SesiTes::PERMOHONAN_ULANG_DITOLAK)
-                                        <div class="alert alert-danger py-2 mb-2">
-                                            <strong>Permohonan sebelumnya ditolak.</strong>
-                                            @if($item['sesi_selesai']->permohonan_ulang_catatan_admin)
-                                                <div>{{ $item['sesi_selesai']->permohonan_ulang_catatan_admin }}</div>
-                                            @endif
-                                        </div>
-                                    @endif
-
-                                    <form method="POST" action="{{ route('ujian.permohonan-ulang', $item['sesi_selesai']) }}">
-                                        @csrf
-                                        <textarea name="alasan" class="form-control form-control-sm mb-2" rows="2" required maxlength="500" placeholder="Tulis alasan permohonan...">{{ old('alasan') }}</textarea>
-                                        <div class="d-flex gap-2 flex-wrap">
-                                            <button type="submit" name="tipe" value="{{ \App\Models\SesiTes::PERMOHONAN_TIPE_PERPANJANGAN }}" class="btn btn-sm btn-warning text-dark">
-                                                <i class="bi bi-plus-circle me-1"></i>Ajukan Perpanjangan Waktu
-                                            </button>
-                                            <button type="submit" name="tipe" value="{{ \App\Models\SesiTes::PERMOHONAN_TIPE_ULANG_DARI_AWAL }}" class="btn btn-sm btn-outline-warning">
-                                                <i class="bi bi-arrow-repeat me-1"></i>Ajukan Ulang dari 0
-                                            </button>
-                                        </div>
-                                    </form>
-                                @endif
                             </div>
                         @endif
                         
@@ -506,7 +478,11 @@
                                 <i class="bi bi-play-fill me-1"></i> Lanjutkan {{ $item['tes']->nama }}
                             </a>
                         @elseif($item['bisa_akses'])
-                            @if($isMbti)
+                            @if($item['status'] === 'kerjakan_ulang')
+                            <a href="{{ route('ujian.konfirmasi', $item['tes']) }}" class="btn btn-info w-100">
+                                <i class="bi bi-arrow-repeat me-1"></i> Kerjakan Ulang
+                            </a>
+                            @elseif($isMbti)
                             <a href="{{ route('ujian.konfirmasi', $item['tes']) }}" class="btn btn-success w-100">
                                 <i class="bi bi-diagram-3 me-1"></i> Mulai {{ $item['tes']->nama }}
                             </a>

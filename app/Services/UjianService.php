@@ -512,10 +512,10 @@ class UjianService
             ->first();
 
         if ($sesiSelesai) {
-            if ($sesiSelesai->status === 'timeout' && $sesiSelesai->status_verifikasi_tes !== 'diloloskan') {
+            if ($sesiSelesai->status === 'timeout') {
                 return [
-                    'bisa' => false,
-                    'pesan' => 'Sesi berakhir karena waktu habis. Ajukan perpanjangan waktu atau ulang dari 0.',
+                    'bisa' => true,
+                    'pesan' => 'Sesi timeout dapat langsung diulang tanpa menunggu admin.',
                 ];
             }
 

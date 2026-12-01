@@ -180,8 +180,8 @@ class UjianController extends Controller
             
             $status = null;
             if ($sesiSelesai) {
-                if ($sesiSelesai->status === 'timeout' && $sesiSelesai->status_verifikasi_tes !== 'diloloskan') {
-                    $status = 'timeout';
+                if ($sesiSelesai->status === 'timeout') {
+                    $status = 'kerjakan_ulang';
                 } elseif ($isMbti) {
                     // MBTI selalu dianggap selesai (tidak ada lulus/tidak lulus)
                     $status = 'selesai_mbti';
