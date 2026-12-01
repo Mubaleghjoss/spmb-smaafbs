@@ -60,25 +60,20 @@
             </h6>
             <p class="small mb-2">
                 Data yang Anda isi di 6 langkah ini adalah <strong>bahan rujukan Tim SPMB saat wawancara tatap muka</strong>.
-                Karena itu Tahap 5 baru ditandai selesai <strong>setelah wawancara dilaksanakan dan Tim SPMB meluluskan Anda</strong> —
-                bukan otomatis begitu 6 langkah terisi.
+                Karena itu Tahap 5 ditandai selesai setelah seluruh 6 langkah terisi.
+                Tidak perlu menunggu verifikasi admin untuk membuka Tahap 6.
             </p>
             <ol class="small mb-2 ps-3">
                 <li>Anda melengkapi 6 langkah di bawah <span class="badge {{ $wawancaraSelesaiSemua ? 'bg-success' : 'bg-secondary' }}">{{ $wawancaraSelesaiSemua ? 'Selesai' : 'Sedang berjalan' }}</span></li>
-                <li>Tim SPMB melakukan wawancara (tatap muka/online) memakai data Anda sebagai rujukan</li>
-                <li>Tim SPMB menyatakan hasil wawancara
-                    <span class="badge {{ $hasilWawancara === 'lulus' ? 'bg-success' : ($hasilWawancara === 'tidak_lulus' ? 'bg-danger' : 'bg-warning text-dark') }}">
-                        {{ $hasilWawancara === 'lulus' ? 'Lulus' : ($hasilWawancara === 'tidak_lulus' ? 'Tidak Lulus' : 'Menunggu wawancara') }}
-                    </span>
-                </li>
-                <li>Setelah dinyatakan lulus, <strong>Tahap 6 (Upload Bukti Pembayaran Pertama) otomatis terbuka</strong></li>
+                <li>Setelah semua langkah lengkap, <strong>Tahap 5 otomatis selesai</strong></li>
+                <li><strong>Tahap 6 (Upload Bukti Pembayaran Pertama) otomatis terbuka</strong> tanpa verifikasi admin</li>
             </ol>
 
             @if($wawancaraSelesaiSemua && !$tahap5Selesai)
                 <div class="alert alert-success py-2 px-3 mb-0 small">
                     <i class="bi bi-check2-all me-1"></i>
-                    <strong>Semua 6 langkah sudah lengkap — tidak ada lagi yang perlu Anda kerjakan di sini.</strong>
-                    Silakan tunggu jadwal wawancara dari Tim SPMB. Tahap 6 akan terbuka setelah Tim SPMB menyatakan Anda lulus wawancara.
+                    <strong>Semua 6 langkah sudah lengkap — Tahap 6 sudah terbuka otomatis.</strong>
+                    Tidak perlu menunggu verifikasi admin untuk melanjutkan ke pembayaran pertama.
                     @php
                         $timListW = collect($kontakTimSpmb ?? [])->filter(fn($k) => !empty($k['whatsapp']))->values();
                         $pesanW = "Assalamu'alaikum, saya *".($peserta->nama)."* nomor pendaftaran *".($peserta->nomor_pendaftaran)."*. Saya sudah melengkapi semua data Tahap 5 (Wawancara). Mohon informasi jadwal wawancara. Terima kasih.";

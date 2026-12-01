@@ -301,6 +301,13 @@ class DashboardSpmbController extends Controller
         $wawancara->diisi_peserta_pada = now();
         $wawancara->save();
 
+        if ($this->wawancaraLengkap($wawancara)) {
+            $spmbService = app(\App\Services\SpmbService::class);
+            $spmbService->selesaikanTahapan($peserta, 5);
+            $spmbService->selesaikanTahapan($peserta, 6);
+            $msg .= ' Semua data Tahap 5 lengkap. Tahap 6 sudah terbuka otomatis.';
+        }
+
         return redirect()->route('peserta.wawancara.info')
             ->with('success', $msg);
     }
@@ -728,6 +735,11 @@ class DashboardSpmbController extends Controller
         }
 
         return ['count' => count($kosong), 'fields' => $kosong];
+    }
+
+    private function wawancaraLengkap($wawancara): bool
+    {
+        return $this->hitungKelengkapanWawancara($wawancara)['count'] === 0;
     }
 
     private function sudahLulusFinal(Peserta $peserta): bool
