@@ -683,19 +683,19 @@ class DashboardSpmbController extends Controller
                 ->latest()
                 ->first();
 
-            if ($sesiSelesai && !($sesiSelesai->status === 'timeout' && $sesiSelesai->status_verifikasi_tes !== 'diloloskan')) {
-                continue;
-            }
-
             if ($sesiSelesai?->status === 'timeout') {
                 $items[] = [
                     'icon' => 'hourglass-bottom',
                     'judul' => $tes->nama,
-                    'detail' => 'Tes berakhir karena waktu habis. Ajukan perpanjangan waktu atau ulang dari 0.',
-                    'route' => route('ujian.hasil', $sesiSelesai),
-                    'aksi' => 'Ajukan Permohonan',
+                    'detail' => 'Tes berakhir karena waktu habis. Anda dapat langsung mengerjakan ulang.',
+                    'route' => route('ujian.konfirmasi', $tes),
+                    'aksi' => 'Kerjakan Ulang',
                     'level' => 'warning',
                 ];
+                continue;
+            }
+
+            if ($sesiSelesai) {
                 continue;
             }
 

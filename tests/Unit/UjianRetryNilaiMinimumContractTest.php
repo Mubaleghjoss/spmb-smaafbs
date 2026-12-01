@@ -36,11 +36,12 @@ class UjianRetryNilaiMinimumContractTest extends TestCase
         $service = file_get_contents(__DIR__ . '/../../app/Services/UjianService.php');
         $controller = file_get_contents(__DIR__ . '/../../app/Http/Controllers/UjianController.php');
         $view = file_get_contents(__DIR__ . '/../../resources/views/ujian/index.blade.php');
+        $dashboard = file_get_contents(__DIR__ . '/../../app/Http/Controllers/Peserta/DashboardSpmbController.php');
         $admin = file_get_contents(__DIR__ . '/../../app/Http/Controllers/Admin/VerifikasiSpmbController.php');
 
         self::assertStringContainsString("if (!\$isTimeout) {", $service);
-        self::assertStringContainsString("if (\$sesiSelesai->status === 'timeout')", $service);
-        self::assertStringContainsString("'bisa' => true", $service);
+        self::assertStringContainsString("if (\$sesiTes->status === 'timeout') {\n                return false;", $service);
+        self::assertStringContainsString('Anda dapat langsung mengerjakan ulang', $dashboard);
         self::assertStringContainsString("\$status = 'kerjakan_ulang';", $controller);
         self::assertStringContainsString('Sesi timeout dapat langsung diulang tanpa menunggu admin', $view);
         self::assertStringContainsString("->where('status', 'selesai')", $admin);

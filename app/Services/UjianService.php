@@ -235,7 +235,7 @@ class UjianService
                 return false;
             }
 
-            if ($sesiTes->status === 'timeout' && $sesiTes->status_verifikasi_tes !== 'diloloskan') {
+            if ($sesiTes->status === 'timeout') {
                 return false;
             }
             
