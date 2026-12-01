@@ -171,12 +171,8 @@ class UjianService
                 'nilai' => $nilai,
             ];
             
-            // Jika psikotes, gaya belajar, MBTI, atau Profiling, tidak perlu verifikasi (selalu dianggap selesai)
-            // Jika lulus, tidak perlu verifikasi
-            // Jika tidak lulus (tes akademik), set status menunggu verifikasi admin
-            if (!$isPsikotes && !$isGayaBelajar && !$isMbti && !$isProfiling && !$lulus) {
-                $updateData['status_verifikasi_tes'] = 'menunggu';
-            }
+            // Nilai di bawah minimum tidak lagi masuk verifikasi admin.
+            // Peserta dapat membuat sesi baru dan seluruh histori percobaan tetap tersimpan.
             
             $sesi->update($updateData);
             $sesi->refresh();
@@ -231,6 +227,7 @@ class UjianService
             $sesiTes = SesiTes::where('peserta_id', $peserta->id)
                 ->where('tes_id', $tes->id)
                 ->whereIn('status', ['selesai', 'timeout'])
+                ->latest('id')
                 ->first();
             
             if (!$sesiTes) {
@@ -512,6 +509,7 @@ class UjianService
         $sesiSelesai = SesiTes::where('peserta_id', $peserta->id)
             ->where('tes_id', $tes->id)
             ->whereIn('status', ['selesai', 'timeout'])
+            ->latest('id')
             ->first();
 
         if ($sesiSelesai) {
@@ -584,10 +582,10 @@ class UjianService
                 ];
             }
             
-            // Jika tidak lulus dan belum diloloskan, masih menunggu verifikasi
+            // Nilai di bawah minimum dapat langsung mengulang tanpa verifikasi admin.
             return [
-                'bisa' => false,
-                'pesan' => 'Menunggu keputusan admin.',
+                'bisa' => true,
+                'pesan' => 'Nilai belum memenuhi minimum. Anda dapat mengerjakan ulang tes ini.',
             ];
         }
 

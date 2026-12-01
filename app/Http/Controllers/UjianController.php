@@ -167,6 +167,7 @@ class UjianController extends Controller
             $sesiSelesai = SesiTes::where('peserta_id', $peserta->id)
                 ->where('tes_id', $tes->id)
                 ->whereIn('status', ['selesai', 'timeout'])
+                ->latest('id')
                 ->first();
             
             // Cek apakah ini psikotes atau gaya belajar
@@ -199,8 +200,9 @@ class UjianController extends Controller
                         $status = 'lulus';
                     } elseif ($sesiSelesai->status_verifikasi_tes === 'diloloskan') {
                         $status = 'diloloskan';
-                    } elseif ($sesiSelesai->status_verifikasi_tes === 'menunggu') {
-                        $status = 'menunggu';
+                    } else {
+                        // Nilai di bawah minimum dapat langsung diulang tanpa admin.
+                        $status = 'kerjakan_ulang';
                     }
                 }
             }
