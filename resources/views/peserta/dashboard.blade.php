@@ -433,7 +433,7 @@
                                     @endif
 
                                     {{-- Catatan/note dari admin untuk tahap ini (per periode) --}}
-                                    @if(!empty($item['keterangan']))
+                                    @if(!empty($item['keterangan']) && !($nomor == 5 && stripos($item['keterangan'] ?? '', 'belum ada jadwal wawancara offline') !== false))
                                         <div class="alert alert-light border py-2 px-3 mb-2 small">
                                             <i class="bi bi-pin-angle me-1 text-success"></i>{{ $item['keterangan'] }}
                                         </div>
@@ -441,7 +441,7 @@
 
                                     @if($nomor == 5 && ($item['metode_pelaksanaan'] ?? null) === 'online')
                                         @php
-                                            $panduanOnline = $item['panduan_online'] ?: 'Wawancara Tahap 5 dilaksanakan secara online. Peserta belum perlu membawa dokumen fisik atau hadir langsung. Jika nanti diperlukan wawancara offline, jadwal, lokasi, dan dokumen yang harus dibawa akan diumumkan melalui catatan Tahap 5.';
+                                            $panduanOnline = $item['panduan_online'] ?: 'Wawancara Tahap 5 dilaksanakan secara online. Silakan lengkapi 6 langkah Tahap 5 pada halaman ini. Peserta tidak perlu menunggu jadwal wawancara offline, membawa dokumen fisik, atau hadir langsung.';
                                         @endphp
                                         <div class="alert alert-info border py-2 px-3 mb-2 small">
                                             <i class="bi bi-camera-video me-1"></i>

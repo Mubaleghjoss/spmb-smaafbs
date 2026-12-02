@@ -41,8 +41,9 @@ class Stage5MethodSettingContractTest extends TestCase
         $this->assertStringContainsString("'metode_pelaksanaan' => \$src->metode_pelaksanaan", $service);
         $this->assertStringContainsString("\$hasil['metode_pelaksanaan'] = \$j['metode_pelaksanaan'] ?? 'online'", $service);
         $this->assertStringContainsString('Wawancara Tahap 5 dilaksanakan secara online', $dashboard);
-        $this->assertStringContainsString('belum perlu membawa dokumen fisik', $dashboard);
-        $this->assertStringContainsString('wawancara offline', $dashboard);
+        $this->assertStringContainsString('membawa dokumen fisik', $dashboard);
+        $this->assertStringContainsString('tidak perlu menunggu jadwal wawancara offline', $dashboard);
+        $this->assertStringContainsString("!(\$nomor == 5 && stripos(\$item['keterangan'] ?? '', 'belum ada jadwal wawancara offline') !== false)", $dashboard);
         $this->assertStringContainsString("\$item['panduan_online'] ?: ", $dashboard);
     }
 }
