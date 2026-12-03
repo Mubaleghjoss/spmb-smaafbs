@@ -248,17 +248,7 @@
                                     'Tim SPMB',
                                     'SMA Al Furqon Boarding School',
                                 ])
-                                : ($tahapSaatIni === 2
-                                    ? sprintf(
-                                        'Assalamualaikum kami dari tim spmb sma afbs, mohon segera melengkapi formulir biodata ananda %s agar proses SPMB dapat dilanjutkan. Jika ada kendala, barangkali bisa kami bantu?',
-                                        $p->nama
-                                    )
-                                    : sprintf(
-                                        'Assalamualaikum kami dari tim spmb sma afbs, kami melihat dari sistem spmb ananda %s sudah melalui beberapa tahap, sekarang berada di tahap %d (%s), apakah masih ada kendala, barangkali bisa kami bantu?',
-                                        $p->nama,
-                                        $tahapSaatIni,
-                                        $deskripsiTahap[$tahapSaatIni] ?? 'Proses SPMB'
-                                    ));
+                                : app(\App\Services\WhatsAppProgressMessageService::class)->buildMessage($p);
                             $waKontak = [
                                 ['label' => 'WA Siswa', 'nomor' => $p->telepon],
                                 ['label' => 'WA Ayah', 'nomor' => $p->formulirSpmb?->telepon_ayah],

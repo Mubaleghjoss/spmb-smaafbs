@@ -84,7 +84,7 @@ class VerifikasiSpmbController extends Controller
                 ->ambilDaftarAntreanMenunggu($this->perPage(request(), 15), $filter['cari'] ?? null)
                 ->withQueryString();
         } else {
-            $peserta = Peserta::with(['tahapanSpmb', 'formulirSpmb', 'pembayaran', 'sesiTes.tes', 'wawancara'])
+            $peserta = Peserta::with(['tahapanSpmb', 'formulirSpmb', 'pembayaran', 'sesiTes.tes', 'wawancara', 'tahunAjaran', 'gelombangPendaftaran'])
                 ->when(!empty($filter['tahap']), function ($q) use ($filter) {
                     $q->whereHas('tahapanSpmb', fn($t) => $t->where('tahap_saat_ini', $filter['tahap']));
                 })
@@ -97,6 +97,10 @@ class VerifikasiSpmbController extends Controller
                 ->latest()
                 ->paginate($this->perPage(request(), 15))
                 ->withQueryString();
+        }
+
+        if ($filter['antrean']) {
+            $peserta->getCollection()->load(['tahunAjaran', 'gelombangPendaftaran']);
         }
 
         return view('admin.verifikasi.index', compact('statistik', 'peserta', 'filter'));
