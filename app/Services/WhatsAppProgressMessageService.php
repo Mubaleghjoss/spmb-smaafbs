@@ -75,7 +75,8 @@ class WhatsAppProgressMessageService
         $lines = array_merge($lines, [
             '',
             'Mohon menyelesaikan setiap tahap sesuai urutan dan tidak menunggu sampai mendekati batas waktu.',
-            'Silakan membuka dashboard peserta untuk melanjutkan proses pendaftaran.',
+            'Silakan membuka dashboard peserta untuk melanjutkan proses pendaftaran:',
+            'https://seleksi.smaafbs.sch.id/peserta/login',
             '',
             'Apabila ada kendala, silakan menghubungi Tim SPMB.',
             '',

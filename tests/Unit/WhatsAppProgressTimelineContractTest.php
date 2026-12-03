@@ -22,6 +22,8 @@ class WhatsAppProgressTimelineContractTest extends TestCase
         $this->assertStringContainsString('gelombang_pendaftaran_id', $service);
         $this->assertStringContainsString('TIMELINE TAHAP BERIKUTNYA', $service);
         $this->assertStringContainsString('Jadwal belum ditentukan oleh panitia', $service);
+        $this->assertStringContainsString('Silakan membuka dashboard peserta untuk melanjutkan proses pendaftaran:', $service);
+        $this->assertStringContainsString('https://seleksi.smaafbs.sch.id/peserta/login', $service);
         $this->assertStringContainsString('WhatsAppProgressMessageService', $view);
         $this->assertStringContainsString("'tahunAjaran', 'gelombangPendaftaran'", $controller);
     }
