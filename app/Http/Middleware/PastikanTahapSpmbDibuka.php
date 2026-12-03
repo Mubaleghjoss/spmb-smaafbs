@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Models\Peserta;
+use App\Services\JadwalAlurService;
 use App\Services\PengaturanService;
 use Closure;
 use Illuminate\Http\Request;
@@ -10,7 +11,10 @@ use Symfony\Component\HttpFoundation\Response;
 
 class PastikanTahapSpmbDibuka
 {
-    public function __construct(private PengaturanService $pengaturanService) {}
+    public function __construct(
+        private PengaturanService $pengaturanService,
+        private JadwalAlurService $jadwalAlurService,
+    ) {}
 
     public function handle(Request $request, Closure $next, string $tahap): Response
     {
@@ -27,7 +31,13 @@ class PastikanTahapSpmbDibuka
             return $next($request);
         }
 
-        $status = $this->pengaturanService->statusAksesTahap($nomorTahap);
+        $status = $peserta->tahun_ajaran_id
+            ? $this->jadwalAlurService->statusTahap(
+                (int) $peserta->tahun_ajaran_id,
+                $peserta->gelombang_pendaftaran_id ? (int) $peserta->gelombang_pendaftaran_id : null,
+                $nomorTahap,
+            )
+            : $this->pengaturanService->statusAksesTahap($nomorTahap);
         if (!($status['dibuka'] ?? true)) {
             return redirect()->route('peserta.dashboard')
                 ->with('error', $status['alasan'] ?? 'Tahap ini belum dibuka oleh admin.');
