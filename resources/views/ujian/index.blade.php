@@ -146,6 +146,7 @@
                     // Tentukan border class
                     $borderClass = '';
                     $sudahDikerjakan = !$isTimeout && (in_array($item['status'], ['lulus', 'diloloskan', 'selesai_psikotes', 'selesai_gaya_belajar', 'selesai_mbti', 'selesai_profiling']) || ($isMbti && $hasilMbti) || ($isProfiling && $hasilProfiling));
+                    $nilaiBelumMencukupi = $item['status'] === 'kerjakan_ulang';
                     if ($sudahDikerjakan) {
                         $borderClass = 'border-success';
                     } elseif ($isTimeout) {
@@ -479,6 +480,12 @@
                             </a>
                         @elseif($item['bisa_akses'])
                             @if($item['status'] === 'kerjakan_ulang')
+                            @if($nilaiBelumMencukupi)
+                            <div class="alert alert-warning small mb-2" role="alert">
+                                <i class="bi bi-exclamation-triangle me-1"></i>
+                                Nilai ujian akhir belum mencukupi. Silakan klik <strong>Kerjakan Ulang</strong> untuk mencoba kembali.
+                            </div>
+                            @endif
                             <a href="{{ route('ujian.konfirmasi', $item['tes']) }}" class="btn btn-info w-100">
                                 <i class="bi bi-arrow-repeat me-1"></i> Kerjakan Ulang
                             </a>
@@ -525,6 +532,12 @@
                                 </a>
                             </div>
                         @elseif($item['status'] === 'kerjakan_ulang')
+                            @if($nilaiBelumMencukupi)
+                            <div class="alert alert-warning small mb-2" role="alert">
+                                <i class="bi bi-exclamation-triangle me-1"></i>
+                                Nilai ujian akhir belum mencukupi. Silakan klik <strong>Kerjakan Ulang</strong> untuk mencoba kembali.
+                            </div>
+                            @endif
                             <a href="{{ route('ujian.konfirmasi', $item['tes']) }}" class="btn btn-info w-100">
                                 <i class="bi bi-arrow-repeat me-1"></i> Kerjakan Ulang
                             </a>

@@ -19,6 +19,8 @@ class UjianRetryNilaiMinimumContractTest extends TestCase
         self::assertStringContainsString("\$status = 'kerjakan_ulang';", $controller);
         self::assertStringContainsString("status'] === 'kerjakan_ulang'", $view);
         self::assertStringContainsString('Kerjakan Ulang', $view);
+        self::assertStringContainsString('Nilai ujian akhir belum mencukupi', $view);
+        self::assertStringContainsString('Silakan klik <strong>Kerjakan Ulang</strong>', $view);
     }
 
     public function test_retry_keeps_prior_sessions_and_uses_latest_completed_attempt(): void
