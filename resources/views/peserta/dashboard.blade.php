@@ -471,6 +471,31 @@
                                         </div>
                                     @endif
 
+                                    @if($nomor == 4 && $item['dibuka'] && !empty($tesTahap4Items ?? []))
+                                        <div class="alert alert-info border mt-2 mb-0 py-2 px-3 small">
+                                            <div class="fw-semibold mb-2">
+                                                <i class="bi bi-list-check me-1"></i>Daftar tes Tahap 4
+                                            </div>
+                                            <div class="vstack gap-2">
+                                                @foreach($tesTahap4Items as $tesTahap4Item)
+                                                    @php
+                                                        $ulang = ($tesTahap4Item['aksi'] ?? '') === 'Kerjakan Ulang';
+                                                        $aktif = ($tesTahap4Item['aksi'] ?? '') === 'Lanjutkan Tes';
+                                                    @endphp
+                                                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 border rounded bg-white p-2">
+                                                        <div>
+                                                            <div class="fw-semibold">{{ $tesTahap4Item['judul'] }}</div>
+                                                            <div class="text-muted">{{ $tesTahap4Item['detail'] }}</div>
+                                                        </div>
+                                                        <a href="{{ $tesTahap4Item['route'] }}" class="btn btn-sm {{ $ulang ? 'btn-danger' : ($aktif ? 'btn-warning text-dark' : 'btn-primary') }}">
+                                                            <i class="bi bi-{{ $ulang ? 'arrow-repeat' : ($aktif ? 'play-fill' : 'pencil-square') }} me-1"></i>{{ $tesTahap4Item['aksi'] }}
+                                                        </a>
+                                                    </div>
+                                                @endforeach
+                                            </div>
+                                        </div>
+                                    @endif
+
                                     {{-- Info berkas belum lengkap untuk tahap 2 (Isi Formulir) --}}
                                     @if($nomor == 2 && $item['selesai'] && isset($berkasBelumLengkap) && $berkasBelumLengkap['count'] > 0)
                                         <div class="alert alert-warning py-2 px-3 mb-2 small">

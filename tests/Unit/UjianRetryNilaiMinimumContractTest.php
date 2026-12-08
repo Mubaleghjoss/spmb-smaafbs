@@ -11,6 +11,8 @@ class UjianRetryNilaiMinimumContractTest extends TestCase
         $service = file_get_contents(__DIR__ . '/../../app/Services/UjianService.php');
         $controller = file_get_contents(__DIR__ . '/../../app/Http/Controllers/UjianController.php');
         $view = file_get_contents(__DIR__ . '/../../resources/views/ujian/index.blade.php');
+        $dashboardController = file_get_contents(__DIR__ . '/../../app/Http/Controllers/Peserta/DashboardSpmbController.php');
+        $dashboardView = file_get_contents(__DIR__ . '/../../resources/views/peserta/dashboard.blade.php');
 
         self::assertStringNotContainsString("\$updateData['status_verifikasi_tes'] = 'menunggu';", $service);
         self::assertStringContainsString("->latest('id')", $service);
@@ -21,6 +23,12 @@ class UjianRetryNilaiMinimumContractTest extends TestCase
         self::assertStringContainsString('Kerjakan Ulang', $view);
         self::assertStringContainsString('Nilai ujian akhir belum mencukupi', $view);
         self::assertStringContainsString('Silakan klik <strong>Kerjakan Ulang</strong>', $view);
+        self::assertStringContainsString("'aksi' => 'Kerjakan Ulang'", $dashboardController);
+        self::assertStringContainsString("'route' => route('ujian.konfirmasi', \$tes)", $dashboardController);
+        self::assertStringContainsString('$tesTahap4Items', $dashboardController);
+        self::assertStringContainsString('Daftar tes Tahap 4', $dashboardView);
+        self::assertStringContainsString("\$ulang ? 'btn-danger'", $dashboardView);
+        self::assertStringContainsString("'aksi' => 'Mulai Tes'", $dashboardController);
     }
 
     public function test_retry_keeps_prior_sessions_and_uses_latest_completed_attempt(): void

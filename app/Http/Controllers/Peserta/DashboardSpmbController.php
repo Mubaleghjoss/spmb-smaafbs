@@ -42,6 +42,7 @@ class DashboardSpmbController extends Controller
         
         // Ambil sesi tes terakhir untuk backward compatibility
         $sesiTes = $peserta->sesiTes->first();
+        $tesTahap4Items = $this->ambilTesBelumLengkap($peserta);
         
         // Hitung berkas yang belum diunggah
         $berkasBelumLengkap = $this->hitungBerkasBelumLengkap($peserta->formulirSpmb);
@@ -61,6 +62,7 @@ class DashboardSpmbController extends Controller
             'statusTahapan' => $statusTahapan,
             'sesiTes' => $sesiTes,
             'sesiTesList' => $sesiTesList,
+            'tesTahap4Items' => $tesTahap4Items,
             'berkasBelumLengkap' => $berkasBelumLengkap,
             'kelengkapanPascakelulusan' => $kelengkapanPascakelulusan,
             'kontakTimSpmb' => $kontakTimSpmb,
@@ -696,6 +698,20 @@ class DashboardSpmbController extends Controller
             }
 
             if ($sesiSelesai) {
+                $lulus = $sesiSelesai->nilai !== null && $sesiSelesai->nilai >= $tes->nilai_lulus;
+                $diloloskan = $sesiSelesai->status_verifikasi_tes === 'diloloskan';
+
+                if (!$lulus && !$diloloskan) {
+                    $items[] = [
+                        'icon' => 'arrow-repeat',
+                        'judul' => $tes->nama,
+                        'detail' => 'Nilai ujian akhir belum mencukupi ('.number_format((float) $sesiSelesai->nilai, 1).' dari nilai lulus '.$tes->nilai_lulus.'). Silakan kerjakan ulang.',
+                        'route' => route('ujian.konfirmasi', $tes),
+                        'aksi' => 'Kerjakan Ulang',
+                        'level' => 'danger',
+                    ];
+                }
+
                 continue;
             }
 
