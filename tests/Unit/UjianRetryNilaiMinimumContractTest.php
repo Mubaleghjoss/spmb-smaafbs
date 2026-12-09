@@ -21,6 +21,9 @@ class UjianRetryNilaiMinimumContractTest extends TestCase
         self::assertStringContainsString("\$status = 'kerjakan_ulang';", $controller);
         self::assertStringContainsString("status'] === 'kerjakan_ulang'", $view);
         self::assertStringContainsString('Kerjakan Ulang', $view);
+        self::assertStringContainsString('$item[\'status\'] === \'diloloskan\'', $view);
+        self::assertStringContainsString('Diloloskan Admin', $view);
+        self::assertStringContainsString("btn-danger w-100", $view);
         self::assertStringContainsString('Nilai ujian akhir belum mencukupi', $view);
         self::assertStringContainsString('Silakan klik <strong>Kerjakan Ulang</strong>', $view);
         self::assertStringContainsString("'aksi' => 'Kerjakan Ulang'", $dashboardController);

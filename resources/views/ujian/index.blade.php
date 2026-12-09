@@ -151,6 +151,8 @@
                         $borderClass = 'border-success';
                     } elseif ($isTimeout) {
                         $borderClass = 'border-warning';
+                    } elseif ($item['status'] === 'kerjakan_ulang') {
+                        $borderClass = 'border-danger';
                     } elseif ($item['status'] === 'menunggu') {
                         $borderClass = 'border-warning';
                     } elseif (!$item['bisa_akses']) {
@@ -175,6 +177,10 @@
                                     <span class="badge bg-warning text-dark"><i class="bi bi-lightbulb"></i> Gaya Belajar</span>
                                 @elseif($isPsikotes)
                                     <span class="badge bg-info"><i class="bi bi-person-badge"></i> Psikotes</span>
+                                @elseif($item['status'] === 'diloloskan')
+                                    <span class="badge bg-success"><i class="bi bi-shield-check"></i> Diloloskan Admin</span>
+                                @elseif($item['status'] === 'kerjakan_ulang')
+                                    <span class="badge bg-danger"><i class="bi bi-x-circle"></i> Tidak Lulus</span>
                                 @elseif($sudahDikerjakan)
                                     <span class="badge bg-success"><i class="bi bi-check-circle"></i> Selesai</span>
                                 @elseif($item['status'] === 'menunggu')
@@ -481,12 +487,12 @@
                         @elseif($item['bisa_akses'])
                             @if($item['status'] === 'kerjakan_ulang')
                             @if($nilaiBelumMencukupi)
-                            <div class="alert alert-warning small mb-2" role="alert">
+                            <div class="alert alert-danger small mb-2" role="alert">
                                 <i class="bi bi-exclamation-triangle me-1"></i>
                                 Nilai ujian akhir belum mencukupi. Silakan klik <strong>Kerjakan Ulang</strong> untuk mencoba kembali.
                             </div>
                             @endif
-                            <a href="{{ route('ujian.konfirmasi', $item['tes']) }}" class="btn btn-info w-100">
+                            <a href="{{ route('ujian.konfirmasi', $item['tes']) }}" class="btn btn-danger w-100">
                                 <i class="bi bi-arrow-repeat me-1"></i> Kerjakan Ulang
                             </a>
                             @elseif($isMbti)
@@ -533,12 +539,12 @@
                             </div>
                         @elseif($item['status'] === 'kerjakan_ulang')
                             @if($nilaiBelumMencukupi)
-                            <div class="alert alert-warning small mb-2" role="alert">
+                            <div class="alert alert-danger small mb-2" role="alert">
                                 <i class="bi bi-exclamation-triangle me-1"></i>
                                 Nilai ujian akhir belum mencukupi. Silakan klik <strong>Kerjakan Ulang</strong> untuk mencoba kembali.
                             </div>
                             @endif
-                            <a href="{{ route('ujian.konfirmasi', $item['tes']) }}" class="btn btn-info w-100">
+                            <a href="{{ route('ujian.konfirmasi', $item['tes']) }}" class="btn btn-danger w-100">
                                 <i class="bi bi-arrow-repeat me-1"></i> Kerjakan Ulang
                             </a>
                         @else
