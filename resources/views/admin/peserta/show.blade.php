@@ -467,6 +467,96 @@
                 </div>
             </div>
 
+            <!-- Detail Semua Tahap -->
+            <div class="card mb-4 border-primary">
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0"><i class="bi bi-clipboard2-check me-2"></i>Detail Semua Tahap</h5>
+                    <span class="small">Audit peserta</span>
+                </div>
+                <div class="card-body">
+                    {{-- Tahap 4 --}}
+                    <div class="border rounded p-3 mb-3">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                            <h6 class="mb-0"><i class="bi bi-pencil-square text-purple me-1"></i>Tahap 4 — Tes Online</h6>
+                            <a href="{{ route('admin.hasil.detail-peserta-rekap', $peserta) }}" class="btn btn-sm btn-outline-primary">Buka detail tes</a>
+                        </div>
+                        @forelse($peserta->sesiTes->sortByDesc('created_at') as $sesi)
+                            <div class="d-flex flex-wrap justify-content-between align-items-center border-top py-2 gap-2">
+                                <div>
+                                    <strong>{{ $sesi->tes?->nama ?? 'Tes tidak ditemukan' }}</strong>
+                                    <div class="small text-muted">
+                                        Selesai: {{ $sesi->waktu_selesai?->format('d/m/Y H:i') ?? '-' }}
+                                        @if($sesi->status === 'timeout') · Timeout @endif
+                                    </div>
+                                </div>
+                                <div class="text-end">
+                                    <span class="badge bg-{{ $sesi->status_verifikasi_tes === 'diloloskan' || $sesi->lulus() ? 'success' : ($sesi->status_verifikasi_tes === 'menunggu' ? 'warning text-dark' : 'secondary') }}">
+                                        Nilai {{ $sesi->nilai ?? '-' }} · {{ $sesi->status_verifikasi_tes ?? 'Belum diverifikasi' }}
+                                    </span>
+                                    @if($sesi->verifikator || $sesi->diverifikasi_pada)
+                                        <div class="small text-muted">{{ $sesi->verifikator?->nama ?? 'Admin' }} · {{ $sesi->diverifikasi_pada?->format('d/m/Y H:i') ?? '-' }}</div>
+                                    @endif
+                                </div>
+                            </div>
+                        @empty
+                            <div class="small text-muted">Belum ada sesi tes selesai atau timeout.</div>
+                        @endforelse
+                    </div>
+
+                    {{-- Tahap 5 --}}
+                    <div class="border rounded p-3 mb-3">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                            <h6 class="mb-0"><i class="bi bi-chat-dots text-pink me-1"></i>Tahap 5 — Wawancara</h6>
+                            <a href="{{ route('admin.verifikasi.wawancara.form', $peserta) }}" class="btn btn-sm btn-outline-primary">Buka detail wawancara</a>
+                        </div>
+                        @if($peserta->wawancara)
+                            <div class="row g-2 small">
+                                <div class="col-md-4"><span class="text-muted">Kelengkapan:</span> <strong>{{ $peserta->wawancara->isLengkapUntukReview() ? 'Lengkap' : 'Belum lengkap' }}</strong></div>
+                                <div class="col-md-4"><span class="text-muted">Hasil:</span> <strong>{{ ucfirst($peserta->wawancara->hasil_wawancara ?? 'Belum diverifikasi') }}</strong></div>
+                                <div class="col-md-4"><span class="text-muted">Diisi:</span> <strong>{{ $peserta->wawancara->diisi_peserta_pada?->format('d/m/Y H:i') ?? '-' }}</strong></div>
+                                <div class="col-12"><span class="text-muted">Verifikasi:</span> <strong>{{ $peserta->wawancara->diverifikasi_pada?->format('d/m/Y H:i') ?? 'Belum diverifikasi' }}</strong></div>
+                            </div>
+                        @else
+                            <div class="small text-muted">Belum ada data wawancara.</div>
+                        @endif
+                    </div>
+
+                    {{-- Tahap 6 --}}
+                    <div class="border rounded p-3 mb-3">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                            <h6 class="mb-0"><i class="bi bi-cash-coin text-warning me-1"></i>Tahap 6 — Pelunasan</h6>
+                            <a href="{{ route('admin.verifikasi.pelunasan', ['cari' => $peserta->nomor_pendaftaran]) }}" class="btn btn-sm btn-outline-primary">Buka daftar pelunasan</a>
+                        </div>
+                        @forelse($peserta->pembayaran->where('jenis', 'pertama')->sortByDesc('created_at') as $bayar)
+                            <div class="d-flex flex-wrap justify-content-between align-items-center border-top py-2 gap-2">
+                                <div>
+                                    <strong>{{ $bayar->nomor_kwitansi ?? 'Pembayaran pelunasan' }}</strong>
+                                    <div class="small text-muted">{{ $bayar->created_at?->format('d/m/Y H:i') ?? '-' }} · Rp {{ number_format((float) $bayar->nominal, 0, ',', '.') }}</div>
+                                </div>
+                                <div class="text-end">
+                                    <span class="badge bg-{{ $bayar->status === 'terverifikasi' ? 'success' : ($bayar->status === 'ditolak' ? 'danger' : 'warning text-dark') }}">{{ ucfirst($bayar->status ?? 'Belum ada status') }}</span>
+                                    @if($bayar->verifikator || $bayar->diverifikasi_pada)
+                                        <div class="small text-muted">{{ $bayar->verifikator?->nama ?? 'Admin' }} · {{ $bayar->diverifikasi_pada?->format('d/m/Y H:i') ?? '-' }}</div>
+                                    @endif
+                                </div>
+                            </div>
+                        @empty
+                            <div class="small text-muted">Belum ada upload bukti pelunasan.</div>
+                        @endforelse
+                    </div>
+
+                    {{-- Tahap 7 --}}
+                    <div class="border rounded p-3">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                            <h6 class="mb-0"><i class="bi bi-mortarboard text-success me-1"></i>Tahap 7 — Kelulusan</h6>
+                            <span class="badge bg-{{ $peserta->tahapanSpmb?->status_kelulusan === 'lulus' ? 'success' : ($peserta->tahapanSpmb?->status_kelulusan === 'tidak_lulus' ? 'danger' : 'warning text-dark') }}">
+                                {{ ucfirst(str_replace('_', ' ', $peserta->tahapanSpmb?->status_kelulusan ?? 'Menunggu keputusan')) }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             <!-- Riwayat Pembayaran -->
             @if($peserta->pembayaran->count() > 0)
             <div class="card mb-4">
