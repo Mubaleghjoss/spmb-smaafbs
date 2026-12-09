@@ -672,6 +672,13 @@ class DashboardSpmbController extends Controller
         $items = [];
 
         foreach ($daftarTes as $tes) {
+            $isPsikotes = \App\Models\PsikotesKepribadianConfig::where('tes_id', $tes->id)->exists();
+            $gayaBelajarConfig = \App\Models\GayaBelajarConfig::where('tes_id', $tes->id)->first();
+            $isGayaBelajar = $gayaBelajarConfig && $gayaBelajarConfig->aktif;
+            $isMbti = \App\Models\MbtiConfig::where('tes_id', $tes->id)->exists();
+            $profilingConfig = \App\Models\ProfilingConfig::where('tes_id', $tes->id)->first();
+            $isProfiling = $profilingConfig && $profilingConfig->aktif;
+
             $sesiAktif = SesiTes::where('peserta_id', $peserta->id)
                 ->where('tes_id', $tes->id)
                 ->where('status', 'berlangsung')
@@ -697,20 +704,57 @@ class DashboardSpmbController extends Controller
             }
 
             if ($sesiSelesai) {
+                if ($isMbti || $isProfiling || $isGayaBelajar || $isPsikotes) {
+                    $items[] = [
+                        'icon' => 'check-circle',
+                        'judul' => $tes->nama,
+                        'detail' => 'Tes selesai dan hasil sudah tersimpan.',
+                        'route' => route('ujian.hasil', $sesiSelesai),
+                        'aksi' => 'Selesai',
+                        'status' => 'selesai',
+                        'level' => 'success',
+                    ];
+                    continue;
+                }
+
                 $lulus = $sesiSelesai->nilai !== null && $sesiSelesai->nilai >= $tes->nilai_lulus;
                 $diloloskan = $sesiSelesai->status_verifikasi_tes === 'diloloskan';
 
-                if (!$lulus && !$diloloskan) {
+                if ($diloloskan) {
                     $items[] = [
-                        'icon' => 'arrow-repeat',
+                        'icon' => 'shield-check',
                         'judul' => $tes->nama,
-                        'detail' => 'Nilai ujian akhir belum mencukupi ('.number_format((float) $sesiSelesai->nilai, 1).' dari nilai lulus '.$tes->nilai_lulus.'). Silakan kerjakan ulang.',
-                        'route' => route('ujian.konfirmasi', $tes),
-                        'aksi' => 'Kerjakan Ulang',
-                        'level' => 'danger',
+                        'detail' => 'Nilai di bawah ambang, tetapi telah diloloskan secara manual oleh admin.',
+                        'route' => route('ujian.hasil', $sesiSelesai),
+                        'aksi' => 'Diloloskan Admin',
+                        'status' => 'diloloskan',
+                        'level' => 'success',
                     ];
+                    continue;
                 }
 
+                if ($lulus) {
+                    $items[] = [
+                        'icon' => 'check-circle',
+                        'judul' => $tes->nama,
+                        'detail' => 'Nilai '.number_format((float) $sesiSelesai->nilai, 1).' memenuhi nilai lulus '.$tes->nilai_lulus.'.',
+                        'route' => route('ujian.hasil', $sesiSelesai),
+                        'aksi' => 'Lulus',
+                        'status' => 'lulus',
+                        'level' => 'success',
+                    ];
+                    continue;
+                }
+
+                $items[] = [
+                    'icon' => 'arrow-repeat',
+                    'judul' => $tes->nama,
+                    'detail' => 'Nilai ujian akhir belum mencukupi ('.number_format((float) $sesiSelesai->nilai, 1).' dari nilai lulus '.$tes->nilai_lulus.'). Silakan kerjakan ulang.',
+                    'route' => route('ujian.konfirmasi', $tes),
+                    'aksi' => 'Kerjakan Ulang',
+                    'status' => 'kerjakan_ulang',
+                    'level' => 'danger',
+                ];
                 continue;
             }
 
@@ -720,6 +764,7 @@ class DashboardSpmbController extends Controller
                 'detail' => $sesiAktif ? 'Tes sedang berjalan dan belum diselesaikan.' : 'Tes belum pernah dikerjakan.',
                 'route' => $sesiAktif ? route('ujian.kerjakan', $sesiAktif) : route('ujian.konfirmasi', $tes),
                 'aksi' => $sesiAktif ? 'Lanjutkan Tes' : 'Mulai Tes',
+                'status' => $sesiAktif ? 'berlangsung' : 'belum_mulai',
                 'level' => 'danger',
             ];
         }

@@ -625,6 +625,12 @@
             </a>
             @endif
 
+            @if($pengguna->bisaAkses('verifikasi'))
+            <a class="nav-link {{ request()->routeIs('admin.verifikasi.hasil-tes*') ? 'active' : '' }}" href="{{ route('admin.verifikasi.hasil-tes') }}">
+                <i class="bi bi-clipboard2-check-fill"></i>Verifikasi Hasil Tes
+            </a>
+            @endif
+
             <div class="nav-section-label">Sistem</div>
 
             @if($pengguna->bisaAkses('pengaturan'))
@@ -807,6 +813,7 @@
             ['route' => 'admin.soal.index',        'match' => 'admin.soal.*',        'icon' => 'question-diamond-fill','label' => 'Bank Soal',    'akses' => 'soal'],
             ['route' => 'admin.monitoring-ujian.index','match' => 'admin.monitoring-ujian.*','icon' => 'display-fill','label' => 'Monitoring','akses' => 'monitoring_ujian'],
             ['route' => 'admin.hasil.index',       'match' => 'admin.hasil.*',       'icon' => 'bar-chart-fill',       'label' => 'Hasil Ujian',  'akses' => 'hasil'],
+            ['route' => 'admin.verifikasi.hasil-tes','match' => 'admin.verifikasi.hasil-tes*','icon' => 'clipboard2-check-fill','label' => 'Verifikasi Hasil Tes', 'akses' => 'verifikasi'],
             ['route' => 'admin.pengaturan.index',  'match' => 'admin.pengaturan.*',  'icon' => 'gear-fill',            'label' => 'Pengaturan',   'akses' => 'pengaturan'],
             ['route' => 'admin.pengguna.index',    'match' => 'admin.pengguna.*',    'icon' => 'person-fill-gear',     'label' => 'Pengguna',     'akses' => 'pengguna'],
             ['route' => 'admin.log-aktivitas.index','match' => 'admin.log-aktivitas.*','icon' => 'clock-history',       'label' => 'Log Aktivitas','akses' => 'log_aktivitas'],

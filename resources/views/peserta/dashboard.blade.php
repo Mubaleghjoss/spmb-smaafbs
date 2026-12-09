@@ -471,7 +471,7 @@
                                         </div>
                                     @endif
 
-                                    @if($nomor == 4 && $item['dibuka'] && !empty($tesTahap4Items ?? []))
+                                    @if($nomor == 4 && !empty($tesTahap4Items ?? []))
                                         <div class="alert alert-info border mt-2 mb-0 py-2 px-3 small">
                                             <div class="fw-semibold mb-2">
                                                 <i class="bi bi-list-check me-1"></i>Daftar tes Tahap 4
@@ -481,14 +481,15 @@
                                                     @php
                                                         $ulang = ($tesTahap4Item['aksi'] ?? '') === 'Kerjakan Ulang';
                                                         $aktif = ($tesTahap4Item['aksi'] ?? '') === 'Lanjutkan Tes';
+                                                        $lulus = in_array(($tesTahap4Item['aksi'] ?? ''), ['Lulus', 'Diloloskan Admin'], true);
                                                     @endphp
                                                     <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 border rounded bg-white p-2">
                                                         <div>
                                                             <div class="fw-semibold">{{ $tesTahap4Item['judul'] }}</div>
                                                             <div class="text-muted">{{ $tesTahap4Item['detail'] }}</div>
                                                         </div>
-                                                        <a href="{{ $tesTahap4Item['route'] }}" class="btn btn-sm {{ $ulang ? 'btn-danger' : ($aktif ? 'btn-warning text-dark' : 'btn-primary') }}">
-                                                            <i class="bi bi-{{ $ulang ? 'arrow-repeat' : ($aktif ? 'play-fill' : 'pencil-square') }} me-1"></i>{{ $tesTahap4Item['aksi'] }}
+                                                        <a href="{{ $tesTahap4Item['route'] }}" class="btn btn-sm {{ $lulus ? 'btn-success' : ($ulang ? 'btn-danger' : ($aktif ? 'btn-warning text-dark' : 'btn-primary')) }}">
+                                                            <i class="bi bi-{{ $lulus ? 'shield-check' : ($ulang ? 'arrow-repeat' : ($aktif ? 'play-fill' : 'pencil-square')) }} me-1"></i>{{ $tesTahap4Item['aksi'] }}
                                                         </a>
                                                     </div>
                                                 @endforeach
