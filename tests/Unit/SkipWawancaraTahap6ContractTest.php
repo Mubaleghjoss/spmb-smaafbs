@@ -21,9 +21,12 @@ final class SkipWawancaraTahap6ContractTest extends TestCase
         self::assertStringNotContainsString('$spmbService->selesaikanTahapan($peserta, 5, $admin->id);', $controller);
         self::assertStringContainsString('if ($this->wawancaraLengkap($wawancara))', $pesertaController);
         self::assertStringContainsString('$spmbService->selesaikanTahapan($peserta, 5);', $pesertaController);
-        self::assertStringContainsString('$spmbService->selesaikanTahapan($peserta, 6);', $pesertaController);
+        self::assertStringNotContainsString('$spmbService->selesaikanTahapan($peserta, 6);', $pesertaController);
+        self::assertStringContainsString('Tahap 6 sudah terbuka untuk upload bukti pembayaran.', $pesertaController);
         self::assertStringContainsString("'file_voice_quran' => 'Rekaman bacaan Quran'", $pesertaController);
-        self::assertStringContainsString('Tahap 6 sudah terbuka otomatis.', $view);
+        self::assertStringContainsString('Tahap 6 terbuka untuk upload bukti pembayaran pertama.', $view);
+        self::assertStringNotContainsString('Tahap 6 sudah terbuka otomatis.', $view);
+        self::assertStringNotContainsString('tanpa verifikasi admin', $view);
         self::assertStringNotContainsString('setelah Tim SPMB menyatakan Anda lulus wawancara', $view);
     }
 }

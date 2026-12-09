@@ -61,19 +61,19 @@
             <p class="small mb-2">
                 Data yang Anda isi di 6 langkah ini adalah <strong>bahan rujukan Tim SPMB saat wawancara tatap muka</strong>.
                 Karena itu Tahap 5 ditandai selesai setelah seluruh 6 langkah terisi.
-                Tidak perlu menunggu verifikasi admin untuk membuka Tahap 6.
+                Setelah Tahap 5 selesai, Tahap 6 terbuka untuk upload bukti pembayaran pertama.
             </p>
             <ol class="small mb-2 ps-3">
                 <li>Anda melengkapi 6 langkah di bawah <span class="badge {{ $wawancaraSelesaiSemua ? 'bg-success' : 'bg-secondary' }}">{{ $wawancaraSelesaiSemua ? 'Selesai' : 'Sedang berjalan' }}</span></li>
                 <li>Setelah semua langkah lengkap, <strong>Tahap 5 otomatis selesai</strong></li>
-                <li><strong>Tahap 6 (Upload Bukti Pembayaran Pertama) otomatis terbuka</strong> tanpa verifikasi admin</li>
+                <li><strong>Tahap 6 (Upload Bukti Pembayaran Pertama) terbuka</strong> setelah Tahap 5 selesai</li>
             </ol>
 
             @if($wawancaraSelesaiSemua && !$tahap5Selesai)
                 <div class="alert alert-success py-2 px-3 mb-0 small">
                     <i class="bi bi-check2-all me-1"></i>
-                    <strong>Semua 6 langkah sudah lengkap — Tahap 6 sudah terbuka otomatis.</strong>
-                    Tidak perlu menunggu verifikasi admin untuk melanjutkan ke pembayaran pertama.
+                    <strong>Semua 6 langkah sudah lengkap — Tahap 5 sudah selesai.</strong>
+                    Silakan lanjutkan ke Tahap 6 untuk mengunggah bukti pembayaran pertama.
                     @php
                         $timListW = collect($kontakTimSpmb ?? [])->filter(fn($k) => !empty($k['whatsapp']))->values();
                         $pesanW = "Assalamu'alaikum, saya *".($peserta->nama)."* nomor pendaftaran *".($peserta->nomor_pendaftaran)."*. Saya sudah melengkapi semua data Tahap 5 (Wawancara). Mohon informasi jadwal wawancara. Terima kasih.";

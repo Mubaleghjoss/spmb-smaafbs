@@ -306,8 +306,7 @@ class DashboardSpmbController extends Controller
         if ($this->wawancaraLengkap($wawancara)) {
             $spmbService = app(\App\Services\SpmbService::class);
             $spmbService->selesaikanTahapan($peserta, 5);
-            $spmbService->selesaikanTahapan($peserta, 6);
-            $msg .= ' Semua data Tahap 5 lengkap. Tahap 6 sudah terbuka otomatis.';
+            $msg .= ' Semua data Tahap 5 lengkap. Tahap 6 sudah terbuka untuk upload bukti pembayaran.';
         }
 
         return redirect()->route('peserta.wawancara.info')
