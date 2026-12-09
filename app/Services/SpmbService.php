@@ -180,6 +180,14 @@ class SpmbService
         DB::transaction(function () use ($tahapan, $kolom, $tahap, $peserta, $adminId, $statusLama) {
             $tahapan->$kolom = false;
 
+            // Koreksi Tahap 4 harus menutup seluruh tahap sesudahnya.
+            if ($tahap === 4) {
+                $tahapan->tahap_5_selesai = false;
+                $tahapan->tahap_6_selesai = false;
+                $tahapan->tahap_7_selesai = false;
+                $tahapan->status_kelulusan = null;
+            }
+
             // Kembalikan posisi peserta ke tahap ini bila sebelumnya sudah maju
             if ($tahapan->tahap_saat_ini > $tahap) {
                 $tahapan->tahap_saat_ini = $tahap;

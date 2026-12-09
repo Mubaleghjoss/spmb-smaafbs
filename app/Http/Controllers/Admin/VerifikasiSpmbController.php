@@ -1649,6 +1649,7 @@ class VerifikasiSpmbController extends Controller
             $sesiTes = \App\Models\SesiTes::where('peserta_id', $peserta->id)
                 ->where('tes_id', $tes->id)
                 ->whereIn('status', ['selesai', 'timeout'])
+                ->latest('id')
                 ->first();
 
             if (!$sesiTes) {

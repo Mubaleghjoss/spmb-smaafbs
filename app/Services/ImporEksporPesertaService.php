@@ -625,7 +625,9 @@ class ImporEksporPesertaService
             $this->simpanSesiNilai($peserta, $context['tes']['akademik'][$kode], $nilai);
         }
 
-        $this->tandaiLulusFinal($peserta);
+        if ($this->semuaNilaiAkademikMemenuhiAmbang($data['nilai_akademik'], $context['tes']['akademik'])) {
+            $this->tandaiLulusFinal($peserta);
+        }
 
         return [
             'created' => $created,
@@ -912,6 +914,18 @@ class ImporEksporPesertaService
         );
     }
 
+    private function semuaNilaiAkademikMemenuhiAmbang(array $nilaiAkademik, array $tesAkademik): bool
+    {
+        foreach ($nilaiAkademik as $kode => $nilai) {
+            $tes = $tesAkademik[$kode] ?? null;
+            if (!$tes || $nilai === null || (float) $nilai < (float) $tes->nilai_lulus) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     private function simpanSesiNilai(Peserta $peserta, Tes $tes, float|int|null $nilai): SesiTes
     {
         $sesi = SesiTes::query()->firstOrNew([
@@ -919,15 +933,18 @@ class ImporEksporPesertaService
             'tes_id' => $tes->id,
         ]);
 
+        $manualOverride = $sesi->exists
+            && $sesi->status_verifikasi_tes === 'diloloskan'
+            && filled($sesi->catatan_verifikasi)
+            && !str_contains(strtolower((string) $sesi->catatan_verifikasi), 'import rekap seleksi final');
+
         $sesi->fill([
             'waktu_mulai' => $sesi->waktu_mulai ?: now(),
             'waktu_selesai' => now(),
             'nilai' => $nilai,
             'status' => 'selesai',
-            'status_verifikasi_tes' => $nilai !== null && $nilai < (float) $tes->nilai_lulus ? 'diloloskan' : null,
-            'catatan_verifikasi' => $nilai !== null && $nilai < (float) $tes->nilai_lulus
-                ? 'Diloloskan dari import rekap seleksi final.'
-                : null,
+            'status_verifikasi_tes' => $manualOverride ? 'diloloskan' : null,
+            'catatan_verifikasi' => $manualOverride ? $sesi->catatan_verifikasi : null,
         ]);
         $sesi->save();
 

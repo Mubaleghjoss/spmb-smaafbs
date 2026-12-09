@@ -43,8 +43,18 @@ class DashboardSpmbController extends Controller
         // Ambil sesi tes terakhir untuk backward compatibility
         $sesiTes = $peserta->sesiTes->first();
         $tesTahap4Items = $this->ambilTesBelumLengkap($peserta);
-        
-        // Hitung berkas yang belum diunggah
+        $tesTahap4PerluUlang = collect($tesTahap4Items)->contains(fn (array $item) => ($item['status'] ?? null) === 'kerjakan_ulang');
+        if ($tesTahap4PerluUlang) {
+            $statusTahapan[4]['selesai'] = false;
+            $statusTahapan[4]['aksi'] = 'Kerjakan Ulang';
+            $statusTahapan[4]['alasan'] = 'Ada nilai tes di bawah minimum. Ulangi sampai semua nilai memenuhi batas minimal.';
+            for ($tahap = 5; $tahap <= 7; $tahap++) {
+                $statusTahapan[$tahap]['selesai'] = false;
+                $statusTahapan[$tahap]['dibuka'] = false;
+                $statusTahapan[$tahap]['alasan'] = 'Selesaikan ulang seluruh tes Tahap 4 terlebih dahulu.';
+            }
+        }
+
         $berkasBelumLengkap = $this->hitungBerkasBelumLengkap($peserta->formulirSpmb);
         $kelengkapanPascakelulusan = $this->buildKelengkapanPascakelulusan($peserta);
 
@@ -165,7 +175,7 @@ class DashboardSpmbController extends Controller
         $pengaturanTahapan = $pengaturanService->ambilPengaturanTahapan();
         
         // Peserta lulus final tetap boleh melengkapi data wawancara yang terlewat.
-        if (!$peserta->tahapanSpmb?->tahap_4_selesai && !$this->sudahLulusFinal($peserta)) {
+        if ((!$peserta->tahapanSpmb?->tahap_4_selesai || $this->tahap4PerluUlang($peserta)) && !$this->sudahLulusFinal($peserta)) {
             return redirect()->route('peserta.dashboard')
                 ->with('error', 'Anda harus menyelesaikan tes online terlebih dahulu');
         }
@@ -235,7 +245,7 @@ class DashboardSpmbController extends Controller
     {
         $peserta = Peserta::with(['tahapanSpmb', 'wawancara'])->find(session('peserta_id'));
 
-        if (!$peserta->tahapanSpmb?->tahap_4_selesai && !$this->sudahLulusFinal($peserta)) {
+        if ((!$peserta->tahapanSpmb?->tahap_4_selesai || $this->tahap4PerluUlang($peserta)) && !$this->sudahLulusFinal($peserta)) {
             return redirect()->route('peserta.dashboard')
                 ->with('error', 'Anda harus menyelesaikan tes online terlebih dahulu');
         }
@@ -417,6 +427,12 @@ class DashboardSpmbController extends Controller
         $spOrtuPoin = \App\Models\Wawancara::suratPernyataanOrtuPoin();
 
         return view('peserta.cetak-surat-pernyataan', compact('peserta', 'spSiswaPoin', 'spOrtuPoin'));
+    }
+
+    private function tahap4PerluUlang(Peserta $peserta): bool
+    {
+        return collect($this->ambilTesBelumLengkap($peserta))
+            ->contains(fn (array $item) => ($item['status'] ?? null) === 'kerjakan_ulang');
     }
 
     /**
