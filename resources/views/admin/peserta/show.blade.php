@@ -496,6 +496,9 @@
                                     @if($sesi->verifikator || $sesi->diverifikasi_pada)
                                         <div class="small text-muted">{{ $sesi->verifikator?->nama ?? 'Admin' }} · {{ $sesi->diverifikasi_pada?->format('d/m/Y H:i') ?? '-' }}</div>
                                     @endif
+                                    @if($sesi->status_verifikasi_tes === 'diloloskan' && $sesi->catatan_verifikasi)
+                                        <div class="small text-info mt-1"><strong>Catatan admin:</strong> {{ $sesi->catatan_verifikasi }}</div>
+                                    @endif
                                 </div>
                             </div>
                         @empty

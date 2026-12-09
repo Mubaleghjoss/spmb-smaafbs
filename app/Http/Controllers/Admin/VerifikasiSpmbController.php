@@ -686,6 +686,10 @@ class VerifikasiSpmbController extends Controller
      */
     public function loloskanHasilTes(Request $request, \App\Models\SesiTes $sesi): RedirectResponse
     {
+        $request->validate([
+            'catatan' => 'required|string|max:500',
+        ]);
+
         $admin = auth('pengguna')->user();
         $sesi->loadMissing(['peserta', 'tes']);
 
@@ -696,7 +700,7 @@ class VerifikasiSpmbController extends Controller
 
         $sesi->update([
             'status_verifikasi_tes' => 'diloloskan',
-            'catatan_verifikasi' => $request->catatan ?? 'Diloloskan oleh admin',
+            'catatan_verifikasi' => $request->catatan,
             'diverifikasi_oleh' => $admin->id,
             'diverifikasi_pada' => now(),
         ]);

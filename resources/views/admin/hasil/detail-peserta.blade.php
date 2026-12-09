@@ -322,6 +322,12 @@
                                 @endif
                             </td>
                         </tr>
+                        @if($sesi->status_verifikasi_tes === 'diloloskan' && $sesi->catatan_verifikasi)
+                        <tr>
+                            <td>Catatan Admin</td>
+                            <td><div class="alert alert-info py-2 mb-0">{{ $sesi->catatan_verifikasi }}</div></td>
+                        </tr>
+                        @endif
                         @endif
                     </table>
                     
@@ -393,8 +399,8 @@
                         </div>
                         <p>Apakah Anda yakin ingin meloloskan peserta ini?</p>
                         <div class="mb-3">
-                            <label class="form-label">Catatan (opsional)</label>
-                            <textarea class="form-control" name="catatan" rows="2" placeholder="Alasan meloloskan..."></textarea>
+                            <label class="form-label">Catatan <span class="text-danger">*</span></label>
+                            <textarea class="form-control" name="catatan" rows="2" placeholder="Wajib diisi: alasan meloloskan..." required maxlength="500"></textarea>
                         </div>
                     </div>
                     <div class="modal-footer">
