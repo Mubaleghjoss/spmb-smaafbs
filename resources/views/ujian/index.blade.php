@@ -496,11 +496,11 @@
                                 <i class="bi bi-arrow-repeat me-1"></i> Kerjakan Ulang
                             </a>
                             @elseif($isMbti)
-                            <a href="{{ route('ujian.konfirmasi', $item['tes']) }}" class="btn btn-primary w-100">
+                            <a href="{{ route('ujian.konfirmasi', $item['tes']) }}" class="btn btn-warning text-dark w-100">
                                 <i class="bi bi-diagram-3 me-1"></i> Mulai {{ $item['tes']->nama }}
                             </a>
                             @elseif($isProfiling)
-                            <a href="{{ route('ujian.konfirmasi', $item['tes']) }}" class="btn btn-primary w-100">
+                            <a href="{{ route('ujian.konfirmasi', $item['tes']) }}" class="btn btn-warning text-dark w-100">
                                 <i class="bi bi-person-gear me-1"></i> Mulai {{ $item['tes']->nama }}
                             </a>
                             @elseif($isGayaBelajar)
@@ -508,11 +508,11 @@
                                 <i class="bi bi-lightbulb me-1"></i> Mulai {{ $item['tes']->nama }}
                             </a>
                             @elseif($isPsikotes)
-                            <a href="{{ route('ujian.konfirmasi', $item['tes']) }}" class="btn btn-info w-100">
+                            <a href="{{ route('ujian.konfirmasi', $item['tes']) }}" class="btn btn-warning text-dark w-100">
                                 <i class="bi bi-person-badge me-1"></i> Mulai {{ $item['tes']->nama }}
                             </a>
                             @else
-                            <a href="{{ route('ujian.konfirmasi', $item['tes']) }}" class="btn btn-primary w-100">
+                            <a href="{{ route('ujian.konfirmasi', $item['tes']) }}" class="btn btn-warning text-dark w-100">
                                 <i class="bi bi-pencil-square me-1"></i> Mulai {{ $item['tes']->nama }}
                             </a>
                             @endif

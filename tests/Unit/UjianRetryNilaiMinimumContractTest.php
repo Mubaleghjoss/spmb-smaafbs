@@ -32,8 +32,9 @@ class UjianRetryNilaiMinimumContractTest extends TestCase
         self::assertStringContainsString('Daftar tes Tahap 4', $dashboardView);
         self::assertStringContainsString("\$ulang ? 'btn-danger'", $dashboardView);
         self::assertStringContainsString("'aksi' => 'Mulai Tes'", $dashboardController);
-        self::assertStringNotContainsString("@elseif(\$isMbti)\n                            <a href=\"{{ route('ujian.konfirmasi', \$item['tes']) }}\" class=\"btn btn-success w-100\">", $view);
-        self::assertStringContainsString("@elseif(\$isMbti)\n                            <a href=\"{{ route('ujian.konfirmasi', \$item['tes']) }}\" class=\"btn btn-primary w-100\">", $view);
+        self::assertStringContainsString("@elseif(\$isMbti)\n                            <a href=\"{{ route('ujian.konfirmasi', \$item['tes']) }}\" class=\"btn btn-warning text-dark w-100\">", $view);
+        self::assertStringContainsString("@elseif(\$isProfiling)\n                            <a href=\"{{ route('ujian.konfirmasi', \$item['tes']) }}\" class=\"btn btn-warning text-dark w-100\">", $view);
+        self::assertStringContainsString("@elseif(\$isPsikotes)\n                            <a href=\"{{ route('ujian.konfirmasi', \$item['tes']) }}\" class=\"btn btn-warning text-dark w-100\">", $view);
     }
 
     public function test_retry_keeps_prior_sessions_and_uses_latest_completed_attempt(): void
