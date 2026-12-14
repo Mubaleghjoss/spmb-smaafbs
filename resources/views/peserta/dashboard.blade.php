@@ -482,14 +482,15 @@
                                                         $ulang = ($tesTahap4Item['aksi'] ?? '') === 'Kerjakan Ulang';
                                                         $aktif = ($tesTahap4Item['aksi'] ?? '') === 'Lanjutkan Tes';
                                                         $lulus = in_array(($tesTahap4Item['aksi'] ?? ''), ['Lulus', 'Diloloskan Admin'], true);
+                                                        $selesai = ($tesTahap4Item['aksi'] ?? '') === 'Selesai';
                                                     @endphp
                                                     <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 border rounded bg-white p-2">
                                                         <div>
                                                             <div class="fw-semibold">{{ $tesTahap4Item['judul'] }}</div>
                                                             <div class="text-muted">{{ $tesTahap4Item['detail'] }}</div>
                                                         </div>
-                                                        <a href="{{ $tesTahap4Item['route'] }}" class="btn btn-sm {{ $lulus ? 'btn-success' : ($ulang ? 'btn-danger' : 'btn-warning text-dark') }}">
-                                                            <i class="bi bi-{{ $lulus ? 'shield-check' : ($ulang ? 'arrow-repeat' : ($aktif ? 'play-fill' : 'pencil-square')) }} me-1"></i>{{ $tesTahap4Item['aksi'] }}
+                                                        <a href="{{ $tesTahap4Item['route'] }}" class="btn btn-sm {{ $lulus ? 'btn-success' : ($ulang ? 'btn-danger' : ($selesai ? 'btn-secondary' : 'btn-warning text-dark')) }}">
+                                                            <i class="bi bi-{{ $lulus ? 'shield-check' : ($ulang ? 'arrow-repeat' : ($selesai ? 'check-circle' : ($aktif ? 'play-fill' : 'pencil-square'))) }} me-1"></i>{{ $tesTahap4Item['aksi'] }}
                                                         </a>
                                                     </div>
                                                 @endforeach
