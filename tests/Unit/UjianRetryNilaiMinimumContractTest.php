@@ -31,6 +31,7 @@ class UjianRetryNilaiMinimumContractTest extends TestCase
         self::assertStringContainsString('$tesTahap4Items', $dashboardController);
         self::assertStringContainsString('Daftar tes Tahap 4', $dashboardView);
         self::assertStringContainsString("\$ulang ? 'btn-danger'", $dashboardView);
+        self::assertStringContainsString("\$lulus ? 'btn-success' : (\$ulang ? 'btn-danger' : 'btn-warning text-dark')", $dashboardView);
         self::assertStringContainsString("'aksi' => 'Mulai Tes'", $dashboardController);
         self::assertStringContainsString("@elseif(\$isMbti)\n                            <a href=\"{{ route('ujian.konfirmasi', \$item['tes']) }}\" class=\"btn btn-warning text-dark w-100\">", $view);
         self::assertStringContainsString("@elseif(\$isProfiling)\n                            <a href=\"{{ route('ujian.konfirmasi', \$item['tes']) }}\" class=\"btn btn-warning text-dark w-100\">", $view);

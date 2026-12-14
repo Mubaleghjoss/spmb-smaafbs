@@ -488,7 +488,7 @@
                                                             <div class="fw-semibold">{{ $tesTahap4Item['judul'] }}</div>
                                                             <div class="text-muted">{{ $tesTahap4Item['detail'] }}</div>
                                                         </div>
-                                                        <a href="{{ $tesTahap4Item['route'] }}" class="btn btn-sm {{ $lulus ? 'btn-success' : ($ulang ? 'btn-danger' : ($aktif ? 'btn-warning text-dark' : 'btn-primary')) }}">
+                                                        <a href="{{ $tesTahap4Item['route'] }}" class="btn btn-sm {{ $lulus ? 'btn-success' : ($ulang ? 'btn-danger' : 'btn-warning text-dark') }}">
                                                             <i class="bi bi-{{ $lulus ? 'shield-check' : ($ulang ? 'arrow-repeat' : ($aktif ? 'play-fill' : 'pencil-square')) }} me-1"></i>{{ $tesTahap4Item['aksi'] }}
                                                         </a>
                                                     </div>
