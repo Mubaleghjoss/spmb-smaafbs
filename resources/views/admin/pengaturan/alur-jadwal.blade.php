@@ -120,6 +120,11 @@
                         <div class="flex-grow-1">
                             <div class="aj-title">Tahap {{ $tahap }}. {{ $j['judul'] }}</div>
                             <div class="aj-desc">{{ $j['deskripsi'] }}</div>
+                            @if($tahap === 2)
+                                <a href="{{ route('admin.pengaturan.spmb.periode') }}" class="btn btn-sm btn-outline-primary mt-2">
+                                    <i class="bi bi-calendar-range me-1"></i>Edit Gelombang Pendaftaran
+                                </a>
+                            @endif
                         </div>
                         @if(!$j['berjadwal'])
                             <span class="aj-badge-fixed"><i class="bi bi-lightning-charge-fill me-1"></i>Selalu terbuka</span>
