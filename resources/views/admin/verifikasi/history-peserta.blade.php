@@ -544,6 +544,16 @@
                                     @endif
                                 </td>
                             </tr>
+                            @if($pelunasan->catatan)
+                            <tr>
+                                <td class="text-muted">Keterangan Penolakan</td>
+                                <td>
+                                    <div class="alert alert-danger py-2 mb-0">
+                                        <i class="bi bi-exclamation-circle me-1"></i>{{ $pelunasan->catatan }}
+                                    </div>
+                                </td>
+                            </tr>
+                            @endif
                         </table>
                     @else
                         <div class="text-center text-muted py-3">

@@ -450,7 +450,8 @@
                                         @case(6)
                                             {{-- Tahap 6: Verifikasi Pelunasan --}}
                                             @if($buktiPelunasanValid)
-                                                <a href="{{ route('admin.verifikasi.pelunasan') }}" 
+                                                <a href="{{ Storage::url($pelunasan->bukti_file) }}"
+                                                   target="_blank" rel="noopener"
                                                    class="btn btn-sm btn-{{ $pelunasan->status === 'menunggu' ? 'warning' : 'outline-success' }}">
                                                     <i class="bi bi-cash-stack me-1"></i>{{ $pelunasan->status === 'menunggu' ? 'Verifikasi Pelunasan' : 'Lihat Bukti Pelunasan' }}
                                                 </a>
