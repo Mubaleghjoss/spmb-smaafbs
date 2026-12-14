@@ -496,7 +496,7 @@
                                 <i class="bi bi-arrow-repeat me-1"></i> Kerjakan Ulang
                             </a>
                             @elseif($isMbti)
-                            <a href="{{ route('ujian.konfirmasi', $item['tes']) }}" class="btn btn-success w-100">
+                            <a href="{{ route('ujian.konfirmasi', $item['tes']) }}" class="btn btn-primary w-100">
                                 <i class="bi bi-diagram-3 me-1"></i> Mulai {{ $item['tes']->nama }}
                             </a>
                             @elseif($isProfiling)
