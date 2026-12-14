@@ -26,4 +26,13 @@ class PesertaDashboardPelunasanDitolakContractTest extends TestCase
         self::assertStringContainsString('Bukti yang diupload', $view);
         self::assertStringContainsString("\$pembayaran->status === 'ditolak'", $view);
     }
+
+    public function test_form_upload_menampilkan_bukti_lama_yang_ditolak(): void
+    {
+        $view = file_get_contents(dirname(__DIR__, 2) . '/resources/views/peserta/pembayaran/pelunasan.blade.php');
+
+        self::assertStringContainsString("Storage::url(\$pembayaran->bukti_file)", $view);
+        self::assertStringContainsString('Bukti yang ditolak sebelumnya', $view);
+        self::assertStringContainsString("?->status === \\App\\Enums\\StatusPembayaran::DITOLAK->value", $view);
+    }
 }

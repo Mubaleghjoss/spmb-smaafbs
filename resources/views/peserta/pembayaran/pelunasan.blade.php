@@ -20,6 +20,25 @@
                             @endif
                             Silakan upload bukti baru.
                         </div>
+
+                        @if(filled($pembayaran->bukti_file))
+                            <div class="card border-danger-subtle bg-danger bg-opacity-10 mb-4">
+                                <div class="card-body">
+                                    <h6 class="card-title text-danger">
+                                        <i class="bi bi-image me-2"></i>Bukti yang ditolak sebelumnya
+                                    </h6>
+                                    <p class="small text-muted mb-2">
+                                        Bukti ini tetap tersimpan sebagai riwayat agar Anda dapat mengetahui file yang ditolak sebelum mengupload bukti baru.
+                                    </p>
+                                    <a href="{{ Storage::url($pembayaran->bukti_file) }}" target="_blank" rel="noopener" class="d-block mb-3">
+                                        <img src="{{ Storage::url($pembayaran->bukti_file) }}" class="img-fluid rounded border bg-white" alt="Bukti pembayaran yang ditolak" style="max-height: 360px; width: 100%; object-fit: contain;">
+                                    </a>
+                                    <a href="{{ Storage::url($pembayaran->bukti_file) }}" target="_blank" rel="noopener" class="btn btn-outline-danger btn-sm w-100">
+                                        <i class="bi bi-box-arrow-up-right me-1"></i>Lihat Bukti Ukuran Penuh
+                                    </a>
+                                </div>
+                            </div>
+                        @endif
                     @endif
 
                     <div class="alert alert-info mb-4">
