@@ -1175,7 +1175,7 @@ class VerifikasiSpmbController extends Controller
         $peserta->load([
             'tahapanSpmb',
             'formulirSpmb',
-            'pembayaran',
+            'pembayaran' => fn ($query) => $query->orderByDesc('id'),
             'sesiTes.tes',
             'wawancara',
         ]);
