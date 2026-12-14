@@ -192,6 +192,7 @@
         $sk = $peserta->status_kuota;
         $jalurPindahan = $peserta->jenis_pendaftaran === \App\Models\Peserta::JENIS_PINDAHAN;
         $pembayaranFormulir = $peserta->pembayaran->firstWhere('jenis', 'formulir');
+        $pembayaranPelunasan = $peserta->pembayaran->firstWhere('jenis', 'pertama');
         $buktiFormulirTerkirim = $pembayaranFormulir
             && filled($pembayaranFormulir->bukti_file)
             && $pembayaranFormulir->status !== 'ditolak';
@@ -463,6 +464,15 @@
                                     @endif
 
                                     @if($nomor == 6 && ($item['dibuka'] || $item['selesai']))
+                                        @if($pembayaranPelunasan?->status === 'ditolak')
+                                            <div class="alert alert-danger border mt-2 mb-0 py-2 px-3 small">
+                                                <div class="fw-semibold mb-1"><i class="bi bi-x-circle me-1"></i>Bukti pembayaran pelunasan ditolak</div>
+                                                <div>{{ $pembayaranPelunasan->catatan ?: 'Bukti pembayaran belum dapat diterima. Silakan upload ulang bukti yang benar.' }}</div>
+                                                <a href="{{ route('peserta.pembayaran.pelunasan') }}" class="btn btn-sm btn-danger mt-2">
+                                                    <i class="bi bi-upload me-1"></i>Upload Ulang Bukti
+                                                </a>
+                                            </div>
+                                        @endif
                                         <div class="alert alert-info border mt-2 mb-0 py-2 px-3 small">
                                             <div class="fw-semibold mb-1"><i class="bi bi-bank me-1"></i>Pembayaran Pelunasan</div>
                                             <div>Bank: <strong>{{ $spmb['rekening_bank'] ?? '-' }}</strong> · No. Rekening: <code>{{ $spmb['nomor_rekening'] ?? '-' }}</code></div>
