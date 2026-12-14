@@ -8,8 +8,10 @@ class PesertaDashboardPelunasanDitolakContractTest extends TestCase
 {
     public function test_dashboard_menampilkan_keterangan_dan_upload_ulang_saat_pelunasan_ditolak(): void
     {
+        $controller = file_get_contents(dirname(__DIR__, 2) . '/app/Http/Controllers/Peserta/DashboardSpmbController.php');
         $view = file_get_contents(dirname(__DIR__, 2) . '/resources/views/peserta/dashboard.blade.php');
 
+        self::assertStringContainsString("'pembayaran' => fn (\$query) => \$query->orderByDesc('id')", $controller);
         self::assertStringContainsString("\$pembayaranPelunasan = \$peserta->pembayaran->firstWhere('jenis', 'pertama');", $view);
         self::assertStringContainsString("\$pembayaranPelunasan?->status === 'ditolak'", $view);
         self::assertStringContainsString('Bukti pembayaran pelunasan ditolak', $view);
