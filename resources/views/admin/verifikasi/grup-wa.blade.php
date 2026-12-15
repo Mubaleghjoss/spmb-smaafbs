@@ -95,7 +95,17 @@
                         @php($tahapan = $p->tahapanSpmb)
                         @php($statusGrup = $tahapan?->grup_wa_status ?: 'belum')
                         @php($tahapSaatIni = (int) ($tahapan?->tahap_saat_ini ?? 1))
-                        @php($tahapLabel = [1 => 'Daftar', 2 => 'Formulir', 3 => 'Bayar Formulir', 4 => 'Tes Online', 5 => 'Wawancara', 6 => 'Pelunasan', 7 => 'Kelulusan'])
+                        @php($tahapLabel = [1 => 'Daftar', 2 => 'Formulir', 3 => 'Bayar Formulir', 4 => 'Tes Online', 5 => 'Wawancara', 6 => 'Pelunasan', 7 => 'Menunggu Kelulusan'])
+                        @php
+                            $waPesan = 'Assalamualaikum kami dari tim spmb sma afbs, kami melihat dari sistem spmb ananda '
+                                . $p->nama . ' sudah melalui beberapa tahap, sekarang berada di tahap '
+                                . $tahapSaatIni . ' (' . ($tahapLabel[$tahapSaatIni] ?? 'Proses SPMB')
+                                . '), mohon izin {sapaan} kami undang di grup Ortu SPMB apakah bersedia ?🙏';
+                            $waKontak = [
+                                ['label' => 'Ayah', 'sapaan' => 'bapak', 'nomor' => $p->formulirSpmb?->telepon_ayah],
+                                ['label' => 'Ibu', 'sapaan' => 'ibu', 'nomor' => $p->formulirSpmb?->telepon_ibu],
+                            ];
+                        @endphp
                         <tr>
                             <td><input type="checkbox" class="form-check-input peserta-status-checkbox" name="peserta_ids[]" value="{{ $p->id }}" form="bulk-status"></td>
                             <td><code>{{ $p->nomor_pendaftaran }}</code></td>
@@ -143,6 +153,23 @@
                                 @endif
                             </td>
                             <td class="text-end">
+                                @if($statusGrup === 'belum')
+                                    <div class="d-flex flex-wrap justify-content-end gap-1 mb-2">
+                                        @foreach($waKontak as $kontak)
+                                            @php
+                                                $waNomor = \App\Services\PengaturanService::nomorWhatsAppInternasional((string) ($kontak['nomor'] ?? ''));
+                                                $waValid = preg_match('/^62[0-9]{7,14}$/', $waNomor);
+                                                $waDraft = str_replace('{sapaan}', $kontak['sapaan'], $waPesan);
+                                            @endphp
+                                            @if($waValid)
+                                                <a href="https://wa.me/{{ $waNomor }}?text={{ rawurlencode($waDraft) }}"
+                                                   class="btn btn-sm btn-outline-success" target="_blank" rel="noopener">
+                                                    <i class="bi bi-whatsapp me-1"></i>Izin Masukkan ke Grup via WA {{ $kontak['label'] }}
+                                                </a>
+                                            @endif
+                                        @endforeach
+                                    </div>
+                                @endif
                                 <form method="POST" action="{{ route('admin.verifikasi.grup-wa.tandai', $p) }}" class="d-inline-flex flex-wrap justify-content-end gap-1">
                                     @csrf
                                     <input type="hidden" name="status" value="sudah">

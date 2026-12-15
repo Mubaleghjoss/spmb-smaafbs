@@ -44,6 +44,13 @@ class GrupWaPenandaTahap4ContractTest extends TestCase
         self::assertStringContainsString('telepon_ayah', $view);
         self::assertStringContainsString('telepon_ibu', $view);
         self::assertStringContainsString("route('admin.verifikasi.history', \$p)", $view);
+        self::assertStringContainsString('Izin Masukkan ke Grup', $view);
+        self::assertStringContainsString('Assalamualaikum kami dari tim spmb sma afbs', $view);
+        self::assertStringContainsString('PengaturanService::nomorWhatsAppInternasional', $view);
+        self::assertStringContainsString("https://wa.me/", $view);
+        self::assertStringContainsString("rawurlencode(\$waDraft)", $view);
+        self::assertStringContainsString('target="_blank"', $view);
+        self::assertStringNotContainsString('fetch(', $view);
         self::assertStringContainsString("where('tahap_saat_ini', '>=', 4)", $controller);
         self::assertStringContainsString("route('admin.verifikasi.grup-wa')", file_get_contents($root . '/resources/views/layouts/admin.blade.php'));
     }
