@@ -92,11 +92,11 @@
                 </thead>
                 <tbody>
                     @forelse($peserta as $p)
-                        @php($tahapan = $p->tahapanSpmb)
-                        @php($statusGrup = $tahapan?->grup_wa_status ?: 'belum')
-                        @php($tahapSaatIni = (int) ($tahapan?->tahap_saat_ini ?? 1))
-                        @php($tahapLabel = [1 => 'Daftar', 2 => 'Formulir', 3 => 'Bayar Formulir', 4 => 'Tes Online', 5 => 'Wawancara', 6 => 'Pelunasan', 7 => 'Menunggu Kelulusan'])
                         @php
+                            $tahapan = $p->tahapanSpmb;
+                            $statusGrup = $tahapan?->grup_wa_status ?: 'belum';
+                            $tahapSaatIni = (int) ($tahapan?->tahap_saat_ini ?? 1);
+                            $tahapLabel = [1 => 'Daftar', 2 => 'Formulir', 3 => 'Bayar Formulir', 4 => 'Tes Online', 5 => 'Wawancara', 6 => 'Pelunasan', 7 => 'Menunggu Kelulusan'];
                             $waPesan = 'Assalamualaikum kami dari tim spmb sma afbs, kami melihat dari sistem spmb ananda '
                                 . $p->nama . ' sudah melalui beberapa tahap, sekarang berada di tahap '
                                 . $tahapSaatIni . ' (' . ($tahapLabel[$tahapSaatIni] ?? 'Proses SPMB')
