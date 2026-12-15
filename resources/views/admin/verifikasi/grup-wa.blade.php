@@ -120,8 +120,10 @@
                                 <div class="small text-muted mt-1">{{ $tahapLabel[$tahapSaatIni] ?? 'Proses SPMB' }}</div>
                             </td>
                             <td>
-                                <div><span class="text-muted">Ayah:</span> {{ $p->formulirSpmb?->telepon_ayah ?: '-' }}</div>
-                                <div><span class="text-muted">Ibu:</span> {{ $p->formulirSpmb?->telepon_ibu ?: '-' }}</div>
+                                <div><span class="text-muted">Ayah:</span> {{ $p->formulirSpmb?->nama_ayah ?: '-' }}</div>
+                                <div class="small text-muted">No. WA: {{ $p->formulirSpmb?->telepon_ayah ?: '-' }}</div>
+                                <div class="mt-1"><span class="text-muted">Ibu:</span> {{ $p->formulirSpmb?->nama_ibu ?: '-' }}</div>
+                                <div class="small text-muted">No. WA: {{ $p->formulirSpmb?->telepon_ibu ?: '-' }}</div>
                             </td>
                             <td>
                                 @if($statusGrup === 'sudah')

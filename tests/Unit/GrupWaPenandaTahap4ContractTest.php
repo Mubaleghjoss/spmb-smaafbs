@@ -43,6 +43,8 @@ class GrupWaPenandaTahap4ContractTest extends TestCase
         self::assertStringContainsString('Tahap Saat Ini', $view);
         self::assertStringContainsString('telepon_ayah', $view);
         self::assertStringContainsString('telepon_ibu', $view);
+        self::assertStringContainsString('nama_ayah', $view);
+        self::assertStringContainsString('nama_ibu', $view);
         self::assertStringContainsString("route('admin.verifikasi.history', \$p)", $view);
         self::assertStringContainsString('Izin Masukkan ke Grup', $view);
         self::assertStringContainsString('Assalamualaikum kami dari tim spmb sma afbs', $view);
