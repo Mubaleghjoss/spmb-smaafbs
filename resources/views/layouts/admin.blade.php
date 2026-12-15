@@ -599,6 +599,12 @@
 
 
 
+            @if($pengguna->bisaAkses('verifikasi'))
+            <a class="nav-link {{ request()->routeIs('admin.verifikasi.grup-wa*') ? 'active' : '' }}" href="{{ route('admin.verifikasi.grup-wa') }}">
+                <i class="bi bi-whatsapp"></i>Penanda Grup WA
+            </a>
+            @endif
+
             <div class="nav-section-label">Ujian</div>
 
             @if($pengguna->bisaAkses('tes'))

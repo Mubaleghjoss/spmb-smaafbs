@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'Penanda Grup WhatsApp Tahap 4')
+@section('title', 'Penanda Grup WhatsApp Peserta')
 
 @section('content')
 <div class="container-fluid py-4">
@@ -8,8 +8,8 @@
 
     <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
         <div>
-            <h4 class="mb-1"><i class="bi bi-whatsapp text-success me-2"></i>Penanda Grup WhatsApp — Tahap 4</h4>
-            <p class="text-muted mb-0">Daftar peserta yang sudah menyelesaikan Tahap 4. Status hanya berubah melalui konfirmasi manual admin.</p>
+            <h4 class="mb-1"><i class="bi bi-whatsapp text-success me-2"></i>Penanda Grup WhatsApp Peserta</h4>
+            <p class="text-muted mb-0">Peserta Tahap 4 ke atas ditampilkan dengan tahap aktif masing-masing. Status hanya berubah melalui konfirmasi manual admin.</p>
         </div>
         <a href="{{ route('admin.verifikasi.index', ['tahap' => 4, 'antrean' => 0]) }}" class="btn btn-outline-secondary">
             <i class="bi bi-arrow-left me-1"></i>Kembali ke Verifikasi
@@ -50,7 +50,7 @@
     <div class="card border-0 shadow-sm">
         <div class="card-header bg-white">
             <div class="d-flex justify-content-between align-items-center">
-                <h5 class="mb-0">Peserta Tahap 4</h5>
+                <h5 class="mb-0">Peserta Tahap 4 ke atas</h5>
                 <span class="badge bg-secondary">{{ $peserta->total() }} peserta</span>
             </div>
             <form method="POST" action="{{ route('admin.verifikasi.grup-wa.bulk') }}" id="bulk-status" class="row g-2 align-items-end mt-3">
@@ -82,6 +82,8 @@
                         <th style="width: 42px;"><input type="checkbox" class="form-check-input" id="select-all-status" title="Pilih semua"></th>
                         <th>No. Pendaftaran</th>
                         <th>Nama</th>
+                        <th>Tahap Saat Ini</th>
+                        <th>No. Orang Tua</th>
                         <th>Status Grup WA</th>
                         <th>Keterangan Status</th>
                         <th>Penanda</th>
@@ -92,10 +94,25 @@
                     @forelse($peserta as $p)
                         @php($tahapan = $p->tahapanSpmb)
                         @php($statusGrup = $tahapan?->grup_wa_status ?: 'belum')
+                        @php($tahapSaatIni = (int) ($tahapan?->tahap_saat_ini ?? 1))
+                        @php($tahapLabel = [1 => 'Daftar', 2 => 'Formulir', 3 => 'Bayar Formulir', 4 => 'Tes Online', 5 => 'Wawancara', 6 => 'Pelunasan', 7 => 'Kelulusan'])
                         <tr>
                             <td><input type="checkbox" class="form-check-input peserta-status-checkbox" name="peserta_ids[]" value="{{ $p->id }}" form="bulk-status"></td>
                             <td><code>{{ $p->nomor_pendaftaran }}</code></td>
-                            <td>{{ $p->nama }}</td>
+                            <td>
+                                <a href="{{ route('admin.verifikasi.history', $p) }}" class="fw-semibold text-decoration-none">
+                                    {{ $p->nama }}
+                                </a>
+                                <div class="small text-muted">Lihat detail peserta <i class="bi bi-box-arrow-up-right"></i></div>
+                            </td>
+                            <td>
+                                <span class="badge bg-primary">Tahap {{ $tahapSaatIni }}</span>
+                                <div class="small text-muted mt-1">{{ $tahapLabel[$tahapSaatIni] ?? 'Proses SPMB' }}</div>
+                            </td>
+                            <td>
+                                <div><span class="text-muted">Ayah:</span> {{ $p->formulirSpmb?->telepon_ayah ?: '-' }}</div>
+                                <div><span class="text-muted">Ibu:</span> {{ $p->formulirSpmb?->telepon_ibu ?: '-' }}</div>
+                            </td>
                             <td>
                                 @if($statusGrup === 'sudah')
                                     <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>Sudah Masuk Grup WA</span>
@@ -151,7 +168,7 @@
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="7" class="text-center py-4 text-muted">Tidak ada peserta sesuai filter.</td></tr>
+                        <tr><td colspan="9" class="text-center py-4 text-muted">Tidak ada peserta sesuai filter.</td></tr>
                     @endforelse
                 </tbody>
             </table>

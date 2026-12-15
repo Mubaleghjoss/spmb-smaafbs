@@ -117,7 +117,7 @@ class VerifikasiSpmbController extends Controller
 
         $peserta = Peserta::with(['tahapanSpmb.grupWaPenanda', 'formulirSpmb'])
             ->whereHas('tahapanSpmb', function ($query) use ($status, $filter): void {
-                $query->where('tahap_4_selesai', true)
+                $query->where('tahap_saat_ini', '>=', 4)
                     ->when($status !== 'semua', fn ($q) => $q->where('grup_wa_status', $status));
             })
             ->when(! empty($filter['cari']), function ($query) use ($filter): void {
@@ -143,7 +143,7 @@ class VerifikasiSpmbController extends Controller
         ]);
 
         $tahapan = $peserta->tahapanSpmb;
-        abort_unless($tahapan && $tahapan->tahap_4_selesai, 404, 'Peserta belum menyelesaikan Tahap 4.');
+        abort_unless($tahapan && $tahapan->tahap_saat_ini >= 4, 404, 'Peserta belum masuk Tahap 4 atau lebih.');
 
         $ditandaiSudah = $data['status'] === 'sudah';
         $tahapan->forceFill([
@@ -179,10 +179,10 @@ class VerifikasiSpmbController extends Controller
 
         $pesertaTerpilih = Peserta::with('tahapanSpmb')
             ->whereIn('id', $data['peserta_ids'])
-            ->whereHas('tahapanSpmb', fn ($query) => $query->where('tahap_4_selesai', true))
+            ->whereHas('tahapanSpmb', fn ($query) => $query->where('tahap_saat_ini', '>=', 4))
             ->get();
 
-        abort_if($pesertaTerpilih->isEmpty(), 422, 'Tidak ada peserta Tahap 4 yang valid untuk diproses.');
+        abort_if($pesertaTerpilih->isEmpty(), 422, 'Tidak ada peserta Tahap 4 ke atas yang valid untuk diproses.');
 
         DB::transaction(function () use ($data, $pesertaTerpilih): void {
             foreach ($pesertaTerpilih as $peserta) {

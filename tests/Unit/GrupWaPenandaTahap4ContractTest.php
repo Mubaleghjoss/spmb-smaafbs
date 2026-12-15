@@ -40,5 +40,11 @@ class GrupWaPenandaTahap4ContractTest extends TestCase
         self::assertStringContainsString('bulk-status', $view);
         self::assertStringContainsString('Pilih semua', $view);
         self::assertStringContainsString('Keterangan Status', $view);
+        self::assertStringContainsString('Tahap Saat Ini', $view);
+        self::assertStringContainsString('telepon_ayah', $view);
+        self::assertStringContainsString('telepon_ibu', $view);
+        self::assertStringContainsString("route('admin.verifikasi.history', \$p)", $view);
+        self::assertStringContainsString("where('tahap_saat_ini', '>=', 4)", $controller);
+        self::assertStringContainsString("route('admin.verifikasi.grup-wa')", file_get_contents($root . '/resources/views/layouts/admin.blade.php'));
     }
 }
