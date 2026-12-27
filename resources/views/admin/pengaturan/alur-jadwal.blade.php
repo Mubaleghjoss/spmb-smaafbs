@@ -161,8 +161,14 @@
                                             </div>
                                             <div class="col-5">
                                                 <label class="form-label sm">Jam</label>
-                                                <input type="time" class="form-control form-control-sm"
-                                                       name="tahap[{{ $tahap }}][waktu_mulai]" x-model="t{{ $tahap }}.waktu_mulai">
+                                                <div class="input-group input-group-sm">
+                                                    <input type="time" class="form-control"
+                                                           name="tahap[{{ $tahap }}][waktu_mulai]" x-model="t{{ $tahap }}.waktu_mulai">
+                                                    <button type="button" class="btn btn-outline-secondary"
+                                                            title="Kosongkan jam buka"
+                                                            aria-label="Kosongkan jam buka"
+                                                            x-on:click="t{{ $tahap }}.waktu_mulai = ''">×</button>
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
@@ -178,8 +184,14 @@
                                             </div>
                                             <div class="col-5">
                                                 <label class="form-label sm">Jam</label>
-                                                <input type="time" class="form-control form-control-sm"
-                                                       name="tahap[{{ $tahap }}][waktu_selesai]" x-model="t{{ $tahap }}.waktu_selesai">
+                                                <div class="input-group input-group-sm">
+                                                    <input type="time" class="form-control"
+                                                           name="tahap[{{ $tahap }}][waktu_selesai]" x-model="t{{ $tahap }}.waktu_selesai">
+                                                    <button type="button" class="btn btn-outline-secondary"
+                                                            title="Kosongkan jam tutup"
+                                                            aria-label="Kosongkan jam tutup"
+                                                            x-on:click="t{{ $tahap }}.waktu_selesai = ''">×</button>
+                                                </div>
                                             </div>
                                         </div>
                                     </div>

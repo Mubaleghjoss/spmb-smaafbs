@@ -35,4 +35,15 @@ class AdminScheduleSourceOfTruthTest extends TestCase
         $this->assertStringContainsString("'tahun_ajaran' => \$tahunAjaranId", $view);
         $this->assertStringContainsString("'tahun_ajaran' => \$validated['tahun_ajaran_id']", $controller);
     }
+
+    public function test_central_editor_can_clear_opening_and_closing_times(): void
+    {
+        $root = dirname(__DIR__, 2);
+        $view = file_get_contents($root . '/resources/views/admin/pengaturan/alur-jadwal.blade.php');
+
+        $this->assertStringContainsString('title="Kosongkan jam buka"', $view);
+        $this->assertStringContainsString('title="Kosongkan jam tutup"', $view);
+        $this->assertStringContainsString("waktu_mulai = ''", $view);
+        $this->assertStringContainsString("waktu_selesai = ''", $view);
+    }
 }
