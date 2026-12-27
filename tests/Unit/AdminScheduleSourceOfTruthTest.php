@@ -46,4 +46,15 @@ class AdminScheduleSourceOfTruthTest extends TestCase
         $this->assertStringContainsString("waktu_mulai = ''", $view);
         $this->assertStringContainsString("waktu_selesai = ''", $view);
     }
+
+    public function test_all_admin_schedule_pages_reuse_the_selected_wave_context(): void
+    {
+        $root = dirname(__DIR__, 2);
+        $alurController = file_get_contents($root . '/app/Http/Controllers/Admin/AlurJadwalController.php');
+        $pengaturanController = file_get_contents($root . '/app/Http/Controllers/Admin/PengaturanController.php');
+
+        $this->assertStringContainsString("admin_alur_jadwal_gelombang_id", $alurController);
+        $this->assertStringContainsString("session('admin_alur_jadwal_gelombang_id')", $pengaturanController);
+        $this->assertStringContainsString("->where('tahun_ajaran_id', \$tahunAjaranId)", $pengaturanController);
+    }
 }

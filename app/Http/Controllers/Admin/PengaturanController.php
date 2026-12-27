@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\GelombangPendaftaran;
 use App\Models\TahunAjaran;
 use App\Services\JadwalAlurService;
 use App\Services\KuotaPendaftaranService;
@@ -41,9 +42,18 @@ class PengaturanController extends Controller
         $tahunAjaran = $tahunAjaranId
             ? $this->periodeContext->pilihanTahunAjaran()->firstWhere('id', $tahunAjaranId)
             : null;
-        $gelombang = $tahunAjaranId
-            ? $this->jadwalAlur->gelombangPublikTerpilih((int) $tahunAjaranId)
-            : null;
+        $gelombang = null;
+        if ($tahunAjaranId) {
+            $gelombangId = session('admin_alur_jadwal_gelombang_id');
+            $gelombang = $gelombangId
+                ? GelombangPendaftaran::query()
+                    ->where('tahun_ajaran_id', $tahunAjaranId)
+                    ->whereKey((int) $gelombangId)
+                    ->first()
+                : null;
+
+            $gelombang ??= $this->jadwalAlur->gelombangPublikTerpilih((int) $tahunAjaranId);
+        }
 
         return [
             'tahun_ajaran_id' => $tahunAjaranId,

@@ -18,6 +18,8 @@ use Illuminate\View\View;
  */
 class AlurJadwalController extends Controller
 {
+    private const SESSION_GELOMBANG_KEY = 'admin_alur_jadwal_gelombang_id';
+
     public function __construct(
         private JadwalAlurService $jadwalAlur,
         private PeriodeContextService $periode,
@@ -50,6 +52,12 @@ class AlurJadwalController extends Controller
         if (! $gelombangId && $daftarGelombang->isNotEmpty()) {
             $gelombangId = optional($this->jadwalAlur->gelombangPublikTerpilih((int) $tahunAjaranId))->id
                 ?? $daftarGelombang->first()->id;
+        }
+
+        if ($gelombangId) {
+            session([self::SESSION_GELOMBANG_KEY => (int) $gelombangId]);
+        } else {
+            session()->forget(self::SESSION_GELOMBANG_KEY);
         }
 
         $gelombang = $gelombangId ? $daftarGelombang->firstWhere('id', $gelombangId) : null;
