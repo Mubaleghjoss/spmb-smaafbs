@@ -31,6 +31,10 @@
             'judulJadwal' => 'Jadwal Wawancara & Verifikasi Berkas',
             'deskripsiJadwal' => 'Jadwal ini langsung menentukan status Tahap 5 pada dashboard peserta.',
             'warnaJadwal' => 'primary',
+            'jadwalTahap' => $jadwalTahap,
+            'statusJadwal' => $statusJadwal,
+            'jadwalKonteks' => $jadwalKonteks,
+            'terpusat' => true,
             'pakaiLokasi' => true,
         ])
 

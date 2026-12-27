@@ -4,6 +4,7 @@
     $deskripsiJadwal = $deskripsiJadwal ?? 'Atur periode akses peserta untuk tahap ini.';
     $warnaJadwal = $warnaJadwal ?? 'primary';
     $pakaiLokasi = $pakaiLokasi ?? false;
+    $terpusat = $terpusat ?? false;
     $jadwalAktif = filter_var($jadwalTahap['dibuka'] ?? true, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE) ?? true;
 @endphp
 
@@ -21,6 +22,22 @@
         </div>
     </div>
     <div class="card-body">
+        @if($terpusat)
+            <div class="alert alert-info mb-0">
+                <div class="fw-semibold mb-1"><i class="bi bi-link-45deg me-1"></i>Jadwal dikelola di satu halaman pusat</div>
+                <div class="small mb-2">
+                    Nilai di sini mengikuti
+                    <strong>{{ $jadwalKonteks['tahun_ajaran']->nama ?? 'tahun ajaran aktif' }}</strong>
+                    @if(!empty($jadwalKonteks['gelombang']))
+                        › <strong>{{ $jadwalKonteks['gelombang']->nama }}</strong>
+                    @endif
+                    dan tidak lagi diedit dari halaman ini.
+                </div>
+                <a class="btn btn-sm btn-primary" href="{{ route('admin.alur-jadwal.index', ['tahun_ajaran' => $jadwalKonteks['tahun_ajaran_id'] ?? null, 'gelombang' => $jadwalKonteks['gelombang_id'] ?? null]) }}">
+                    <i class="bi bi-calendar-week me-1"></i>Edit di Alur & Jadwal SPMB
+                </a>
+            </div>
+        @else
         @if(!empty($statusJadwal['jadwal_label']) || !empty($statusJadwal['alasan']))
             <div class="alert {{ ($statusJadwal['dibuka'] ?? true) ? 'alert-success' : 'alert-warning' }} py-2 mb-3">
                 <i class="bi bi-info-circle me-1"></i>
@@ -76,5 +93,6 @@
             </div>
         </div>
         <div class="form-text mt-2">Kosongkan seluruh tanggal jika tahap ingin dibuka tanpa batas waktu. Zona waktu menggunakan WIB.</div>
+        @endif
     </div>
 </div>

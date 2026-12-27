@@ -38,6 +38,10 @@
                     'judulJadwal' => 'Jadwal Pembayaran Pelunasan',
                     'deskripsiJadwal' => 'Jadwal ini langsung menentukan status Tahap 6 pada dashboard peserta.',
                     'warnaJadwal' => 'info',
+                    'jadwalTahap' => $jadwalTahap,
+                    'statusJadwal' => $statusJadwal,
+                    'jadwalKonteks' => $jadwalKonteks,
+                    'terpusat' => true,
                 ])
                 
                 {{-- Informasi Institusi --}}

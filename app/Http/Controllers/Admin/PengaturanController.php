@@ -4,8 +4,10 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\TahunAjaran;
+use App\Services\JadwalAlurService;
 use App\Services\KuotaPendaftaranService;
 use App\Services\PengaturanService;
+use App\Services\PeriodeContextService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -19,8 +21,40 @@ class PengaturanController extends Controller
 {
     public function __construct(
         private PengaturanService $pengaturanService,
-        private KuotaPendaftaranService $kuotaPendaftaranService
+        private KuotaPendaftaranService $kuotaPendaftaranService,
+        private JadwalAlurService $jadwalAlur,
+        private PeriodeContextService $periodeContext,
     ) {}
+
+    /**
+     * Jadwal admin yang menjadi sumber tunggal untuk semua halaman pengaturan.
+     * Prioritasnya mengikuti halaman Alur & Jadwal: tahun aktif + gelombang publik.
+     */
+    private function jadwalTerpusatUntukAdmin(): array
+    {
+        $tahunAjaranId = $this->periodeContext->tahunAjaranId();
+        if ($tahunAjaranId === null) {
+            $tahunAjaranId = optional($this->periodeContext->pilihanTahunAjaran()->firstWhere('default', true))->id
+                ?? optional($this->periodeContext->pilihanTahunAjaran()->first())->id;
+        }
+
+        $tahunAjaran = $tahunAjaranId
+            ? $this->periodeContext->pilihanTahunAjaran()->firstWhere('id', $tahunAjaranId)
+            : null;
+        $gelombang = $tahunAjaranId
+            ? $this->jadwalAlur->gelombangPublikTerpilih((int) $tahunAjaranId)
+            : null;
+
+        return [
+            'tahun_ajaran_id' => $tahunAjaranId,
+            'tahun_ajaran' => $tahunAjaran,
+            'gelombang_id' => $gelombang?->id,
+            'gelombang' => $gelombang,
+            'jadwal' => $tahunAjaranId
+                ? $this->jadwalAlur->jadwalGelombang((int) $tahunAjaranId, $gelombang?->id)
+                : [],
+        ];
+    }
 
     /**
      * Halaman pengaturan umum
@@ -277,12 +311,18 @@ class PengaturanController extends Controller
     {
         $spmb = $this->pengaturanService->ambilSpmb();
         $tahapan = $this->pengaturanService->ambilPengaturanTahapan();
+        $jadwalKonteks = $this->jadwalTerpusatUntukAdmin();
         $statusTahapan = [];
         foreach (range(2, 7) as $tahap) {
-            $statusTahapan[$tahap] = $this->pengaturanService->statusAksesTahap(
-                $tahap,
-                $tahapan["tahap_{$tahap}"] ?? []
-            );
+            $jadwalTerpusat = $jadwalKonteks['jadwal'][$tahap] ?? [];
+            $tahapan["tahap_{$tahap}"] = array_merge($tahapan["tahap_{$tahap}"] ?? [], $jadwalTerpusat);
+            $statusTahapan[$tahap] = $jadwalKonteks['tahun_ajaran_id']
+                ? $this->jadwalAlur->statusTahap(
+                    (int) $jadwalKonteks['tahun_ajaran_id'],
+                    $jadwalKonteks['gelombang_id'] ? (int) $jadwalKonteks['gelombang_id'] : null,
+                    $tahap
+                )
+                : $this->pengaturanService->statusAksesTahap($tahap, $tahapan["tahap_{$tahap}"] ?? []);
         }
         // Pengaturan SK dipisah per JALUR: saat admin memilih jalur pindahan,
         // daftar yang tampil hanya SK pindahan (kosong bila belum disetel).
@@ -324,7 +364,8 @@ class PengaturanController extends Controller
             'periodeAktifId',
             'periodePendaftaran',
             'ringkasanKuota',
-            'ringkasJadwal'
+            'ringkasJadwal',
+            'jadwalKonteks'
         ));
     }
 
@@ -803,11 +844,18 @@ class PengaturanController extends Controller
         $template = $this->pengaturanService->ambilTemplateKwitansi();
         $branding = $this->pengaturanService->ambilBranding();
         $spmb = $this->pengaturanService->ambilSpmb();
-        $jadwalTahap = $this->pengaturanService->ambilPengaturanTahapan()['tahap_6'];
-        $statusJadwal = $this->pengaturanService->statusAksesTahap(6, $jadwalTahap);
+        $jadwalKonteks = $this->jadwalTerpusatUntukAdmin();
+        $jadwalTahap = $jadwalKonteks['jadwal'][6] ?? [];
+        $statusJadwal = $jadwalKonteks['tahun_ajaran_id']
+            ? $this->jadwalAlur->statusTahap(
+                (int) $jadwalKonteks['tahun_ajaran_id'],
+                $jadwalKonteks['gelombang_id'] ? (int) $jadwalKonteks['gelombang_id'] : null,
+                6
+            )
+            : $this->pengaturanService->statusAksesTahap(6, $jadwalTahap);
         
         return view('admin.pengaturan.template-kwitansi', compact(
-            'template', 'branding', 'spmb', 'jadwalTahap', 'statusJadwal'
+            'template', 'branding', 'spmb', 'jadwalTahap', 'statusJadwal', 'jadwalKonteks'
         ));
     }
 
@@ -897,10 +945,6 @@ class PengaturanController extends Controller
 
         // Simpan template
         $this->pengaturanService->simpanTemplateKwitansi($template);
-        $jadwal = $request->input('jadwal', []);
-        $jadwal['dibuka'] = $request->boolean('jadwal.dibuka');
-        $this->pengaturanService->simpanJadwalTahap(6, $jadwal);
-
         return back()->with('success', 'Template kwitansi berhasil disimpan.');
     }
 
@@ -947,12 +991,19 @@ class PengaturanController extends Controller
         $spSiswaPoin = \App\Models\Wawancara::suratPernyataanSiswaPoin();
         $spOrtuPoin = \App\Models\Wawancara::suratPernyataanOrtuPoin();
         $teksPegon = \App\Models\Wawancara::teksPegon();
-        $jadwalTahap = $this->pengaturanService->ambilPengaturanTahapan()['tahap_5'];
-        $statusJadwal = $this->pengaturanService->statusAksesTahap(5, $jadwalTahap);
+        $jadwalKonteks = $this->jadwalTerpusatUntukAdmin();
+        $jadwalTahap = $jadwalKonteks['jadwal'][5] ?? [];
+        $statusJadwal = $jadwalKonteks['tahun_ajaran_id']
+            ? $this->jadwalAlur->statusTahap(
+                (int) $jadwalKonteks['tahun_ajaran_id'],
+                $jadwalKonteks['gelombang_id'] ? (int) $jadwalKonteks['gelombang_id'] : null,
+                5
+            )
+            : $this->pengaturanService->statusAksesTahap(5, $jadwalTahap);
 
         return view('admin.pengaturan.wawancara', compact(
             'pertanyaanOrtu', 'pertanyaanSiswa', 'spSiswaPoin', 'spOrtuPoin', 'teksPegon',
-            'jadwalTahap', 'statusJadwal'
+            'jadwalTahap', 'statusJadwal', 'jadwalKonteks'
         ));
     }
 
@@ -1019,10 +1070,6 @@ class PengaturanController extends Controller
         $this->pengaturanService->simpan('surat_pernyataan_siswa_poin', json_encode($spSiswaPoin));
         $this->pengaturanService->simpan('surat_pernyataan_ortu_poin', json_encode($spOrtuPoin));
         $this->pengaturanService->simpan('teks_ujian_pegon', json_encode($teksPegon));
-        $jadwal = $request->input('jadwal', []);
-        $jadwal['dibuka'] = $request->boolean('jadwal.dibuka');
-        $this->pengaturanService->simpanJadwalTahap(5, $jadwal);
-
         return redirect()->route('admin.pengaturan.wawancara')
             ->with('sukses', 'Pengaturan wawancara berhasil disimpan.');
     }
