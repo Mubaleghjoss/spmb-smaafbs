@@ -8,6 +8,7 @@ use App\Services\JadwalAlurService;
 use App\Services\PeriodeContextService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 /**
@@ -24,7 +25,11 @@ class AlurJadwalController extends Controller
 
     public function index(Request $request): View
     {
-        $tahunAjaranId = $this->periode->tahunAjaranId();
+        // Keep the year explicit in the URL when a wave is selected. Relying only
+        // on the admin session can show/save a different year's schedule when the
+        // same ?gelombang=<id> link is opened in another session.
+        $requestedTahunAjaranId = $request->integer('tahun_ajaran') ?: null;
+        $tahunAjaranId = $requestedTahunAjaranId ?? $this->periode->tahunAjaranId();
         if ($tahunAjaranId === null) {
             $tahunAjaranId = optional($this->periode->pilihanTahunAjaran()->firstWhere('default', true))->id
                 ?? optional($this->periode->pilihanTahunAjaran()->first())->id;
@@ -69,7 +74,12 @@ class AlurJadwalController extends Controller
     {
         $validated = $request->validate([
             'tahun_ajaran_id' => 'required|integer|exists:tahun_ajaran,id',
-            'gelombang_pendaftaran_id' => 'nullable|integer|exists:gelombang_pendaftaran,id',
+            'gelombang_pendaftaran_id' => [
+                'nullable',
+                'integer',
+                Rule::exists('gelombang_pendaftaran', 'id')
+                    ->where('tahun_ajaran_id', $request->input('tahun_ajaran_id')),
+            ],
             'tahap' => 'required|array',
             'tahap.*.dibuka' => 'nullable',
             'tahap.*.tanggal_buka' => 'nullable|date',
@@ -95,7 +105,10 @@ class AlurJadwalController extends Controller
             : 'semua gelombang (tingkat tahun)';
 
         return redirect()
-            ->route('admin.alur-jadwal.index', ['gelombang' => $gelombangId])
+            ->route('admin.alur-jadwal.index', [
+                'tahun_ajaran' => $validated['tahun_ajaran_id'],
+                'gelombang' => $gelombangId,
+            ])
             ->with('success', "Jadwal & alur untuk {$namaGel} berhasil disimpan.");
     }
 }

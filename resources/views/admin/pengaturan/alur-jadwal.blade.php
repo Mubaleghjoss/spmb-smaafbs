@@ -86,7 +86,7 @@
                 <span class="text-muted small fw-semibold aj-picker-label"><i class="bi bi-layers-half me-1"></i>Gelombang:</span>
                 @forelse($daftarGelombang as $g)
                     @php $st = $g->statusPendaftaran(); @endphp
-                    <a href="{{ route('admin.alur-jadwal.index', ['gelombang' => $g->id]) }}"
+                    <a href="{{ route('admin.alur-jadwal.index', ['tahun_ajaran' => $tahunAjaranId, 'gelombang' => $g->id]) }}"
                        class="btn btn-sm gel-pill {{ (int)$gelombangId === (int)$g->id ? 'btn-primary' : 'btn-outline-primary' }}">
                         {{ $g->nama }}
                         <span class="badge bg-{{ $st['class'] }} ms-1">{{ $st['label'] }}</span>
