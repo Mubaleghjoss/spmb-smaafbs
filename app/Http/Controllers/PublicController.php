@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Peserta;
+use App\Services\JadwalAlurService;
 use App\Services\PengaturanService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -14,7 +15,8 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 class PublicController extends Controller
 {
     public function __construct(
-        private PengaturanService $pengaturanService
+        private PengaturanService $pengaturanService,
+        private JadwalAlurService $jadwalAlurService,
     ) {}
 
     /**
@@ -122,6 +124,7 @@ class PublicController extends Controller
                 $tahap = $peserta->tahapanSpmb?->tahap_saat_ini ?? 1;
                 $statusKelulusan = $peserta->tahapanSpmb?->status_kelulusan;
                 $tahap7Selesai = $peserta->tahapanSpmb?->tahap_7_selesai ?? false;
+                $tahap7Dibuka = $this->tahap7Dibuka($peserta);
                 $skKelulusan = null;
                 $downloadSkUrl = null;
 
@@ -135,7 +138,7 @@ class PublicController extends Controller
                     7 => 'Kelulusan',
                 ];
 
-                if ($tahap7Selesai && $statusKelulusan === 'lulus') {
+                if ($tahap7Dibuka && $tahap7Selesai && $statusKelulusan === 'lulus') {
                     $status = 'lulus';
                     $statusLabel = 'LULUS / DITERIMA';
                     $keterangan = 'Selamat! Anda dinyatakan lulus dan diterima sebagai peserta didik baru.';
@@ -151,10 +154,21 @@ class PublicController extends Controller
                             'peserta' => $peserta->getKey(),
                         ]);
                     }
-                } elseif ($statusKelulusan === 'tidak_lulus') {
+                } elseif ($tahap7Dibuka && $statusKelulusan === 'tidak_lulus') {
                     $status = 'tidak_lulus';
                     $statusLabel = 'TIDAK LULUS';
                     $keterangan = 'Mohon maaf, Anda dinyatakan tidak lulus pada seleksi penerimaan murid baru.';
+                } elseif ($tahap7Selesai && in_array($statusKelulusan, ['lulus', 'tidak_lulus'], true)) {
+                    $status = 'proses';
+                    $statusLabel = 'MENUNGGU PENGUMUMAN';
+                    $jadwalLabel = $this->jadwalAlurService->statusTahap(
+                        (int) $peserta->tahun_ajaran_id,
+                        $peserta->gelombang_pendaftaran_id ? (int) $peserta->gelombang_pendaftaran_id : null,
+                        7,
+                    )['jadwal_label'] ?? null;
+                    $keterangan = $jadwalLabel
+                        ? 'Hasil kelulusan akan diumumkan pada ' . $jadwalLabel . '.'
+                        : 'Hasil kelulusan belum diumumkan oleh panitia.';
                 } else {
                     $status = 'proses';
                     $statusLabel = 'DALAM PROSES';
@@ -193,7 +207,9 @@ class PublicController extends Controller
     {
         $peserta->loadMissing('tahapanSpmb');
 
-        if ($peserta->tahapanSpmb?->status_kelulusan !== 'lulus' || !($peserta->tahapanSpmb?->tahap_7_selesai ?? false)) {
+        if (!$this->tahap7Dibuka($peserta)
+            || $peserta->tahapanSpmb?->status_kelulusan !== 'lulus'
+            || !($peserta->tahapanSpmb?->tahap_7_selesai ?? false)) {
             abort(403, 'SK kelulusan belum tersedia.');
         }
 
@@ -212,6 +228,19 @@ class PublicController extends Controller
         $filename = "SK-SPMB-SMAAFBS-{$namaPeserta}.{$extension}";
 
         return Storage::disk('public')->download($skKelulusan['file'], $filename);
+    }
+
+    private function tahap7Dibuka(Peserta $peserta): bool
+    {
+        if (!$peserta->tahun_ajaran_id) {
+            return false;
+        }
+
+        return (bool) ($this->jadwalAlurService->statusTahap(
+            (int) $peserta->tahun_ajaran_id,
+            $peserta->gelombang_pendaftaran_id ? (int) $peserta->gelombang_pendaftaran_id : null,
+            7,
+        )['dibuka'] ?? false);
     }
 
     /**
