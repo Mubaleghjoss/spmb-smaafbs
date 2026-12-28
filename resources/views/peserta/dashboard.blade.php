@@ -275,7 +275,7 @@
     @endphp
     
     {{-- Banner Status Kelulusan --}}
-    @if($tahapSaatIni >= 6)
+    @if($tahapSaatIni >= 6 && ($tahap7Dibuka ?? false))
         @if($statusKelulusan === 'lulus' && ($tahapan->tahap_7_selesai ?? false))
         <div class="alert alert-success border-0 shadow-sm mb-4">
             <div class="d-flex align-items-center">
@@ -381,17 +381,17 @@
                 <div class="list-group-item py-3">
                     <div class="d-flex align-items-start">
                         <div class="flex-shrink-0 me-3">
-                            @if($nomor == 7 && $statusKelulusan === 'tidak_lulus')
+                            @if($nomor == 7 && ($item['dibuka'] ?? false) && $statusKelulusan === 'tidak_lulus')
                                 {{-- Tahap 7 dengan status tidak lulus - warna merah --}}
                                 <div class="rounded-circle bg-danger text-white d-flex align-items-center justify-content-center" style="width: 45px; height: 45px;">
                                     <i class="bi bi-x-lg fs-5"></i>
                                 </div>
-                            @elseif($nomor == 7 && $statusKelulusan === 'lulus' && ($tahapan->tahap_7_selesai ?? false))
+                            @elseif($nomor == 7 && ($item['dibuka'] ?? false) && $statusKelulusan === 'lulus' && ($tahapan->tahap_7_selesai ?? false))
                                 {{-- Tahap 7 dengan status lulus - warna hijau --}}
                                 <div class="rounded-circle bg-success text-white d-flex align-items-center justify-content-center" style="width: 45px; height: 45px;">
                                     <i class="bi bi-check-lg fs-5"></i>
                                 </div>
-                            @elseif($item['selesai'])
+                            @elseif($item['selesai'] && !($nomor == 7 && !($item['dibuka'] ?? false)))
                                 <div class="rounded-circle bg-success text-white d-flex align-items-center justify-content-center" style="width: 45px; height: 45px;">
                                     <i class="bi bi-check-lg fs-5"></i>
                                 </div>
@@ -408,13 +408,13 @@
                         <div class="flex-grow-1">
                             <div class="d-flex justify-content-between align-items-start">
                                 <div>
-                                    @if($nomor == 7 && $statusKelulusan === 'tidak_lulus')
+                                    @if($nomor == 7 && ($item['dibuka'] ?? false) && $statusKelulusan === 'tidak_lulus')
                                         {{-- Tahap 7 tidak lulus --}}
                                         <h6 class="mb-1 text-danger">
                                             <span class="stage-title-number">Tahap {{ $nomor }} — </span><i class="bi bi-{{ $item['icon'] }} me-2"></i>{{ $item['label'] }}
                                         </h6>
                                         <p class="text-danger small mb-2">Maaf, Anda belum diqodar menjadi peserta didik {{ $branding['nama_institusi'] ?? 'SMA Al Furqon Boarding School' }}</p>
-                                    @elseif($nomor == 7 && $statusKelulusan === 'lulus' && ($tahapan->tahap_7_selesai ?? false))
+                                    @elseif($nomor == 7 && ($item['dibuka'] ?? false) && $statusKelulusan === 'lulus' && ($tahapan->tahap_7_selesai ?? false))
                                         {{-- Tahap 7 lulus --}}
                                         <h6 class="mb-1 text-success">
                                             <span class="stage-title-number">Tahap {{ $nomor }} — </span><i class="bi bi-{{ $item['icon'] }} me-2"></i>{{ $item['label'] }}
@@ -599,11 +599,11 @@
                                         </div>
                                     @endif
 
-                                    @if($nomor == 7 && $statusKelulusan === 'tidak_lulus')
+                                    @if($nomor == 7 && ($item['dibuka'] ?? false) && $statusKelulusan === 'tidak_lulus')
                                         <span class="badge bg-danger"><i class="bi bi-x-circle me-1"></i>Tidak Lulus</span>
-                                    @elseif($nomor == 7 && $statusKelulusan === 'lulus' && ($tahapan->tahap_7_selesai ?? false))
+                                    @elseif($nomor == 7 && ($item['dibuka'] ?? false) && $statusKelulusan === 'lulus' && ($tahapan->tahap_7_selesai ?? false))
                                         <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>Lulus</span>
-                                    @elseif($item['selesai'])
+                                    @elseif($item['selesai'] && !($nomor == 7 && !($item['dibuka'] ?? false)))
                                         <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>Selesai</span>
                                     @elseif($item['dibuka'] && $nomor == ($tahapan->tahap_saat_ini ?? 1))
                                         <span class="badge bg-warning text-dark"><i class="bi bi-clock me-1"></i>Sedang Berlangsung</span>
@@ -681,19 +681,19 @@
                                 </div>
                                 
                                 <div class="flex-shrink-0 ms-3">
-                                    @if($nomor == 7 && $statusKelulusan === 'tidak_lulus')
+                                    @if($nomor == 7 && ($item['dibuka'] ?? false) && $statusKelulusan === 'tidak_lulus')
                                         <a href="{{ route('peserta.konfirmasi-diterima') }}" class="btn btn-sm btn-outline-danger">
                                             <i class="bi bi-eye me-1"></i>Lihat Detail
                                         </a>
-                                    @elseif($nomor == 7 && $statusKelulusan === 'lulus' && ($tahapan->tahap_7_selesai ?? false))
+                                    @elseif($nomor == 7 && ($item['dibuka'] ?? false) && $statusKelulusan === 'lulus' && ($tahapan->tahap_7_selesai ?? false))
                                         <a href="{{ route('peserta.konfirmasi-diterima') }}" class="btn btn-sm btn-outline-success">
                                             <i class="bi bi-eye me-1"></i>Lihat Detail
                                         </a>
-                                    @elseif($nomor == 7 && ($tahapan->tahap_6_selesai ?? false))
+                                    @elseif($nomor == 7 && ($item['dibuka'] ?? false) && ($tahapan->tahap_6_selesai ?? false))
                                         <a href="{{ route('peserta.konfirmasi-diterima') }}" class="btn btn-sm btn-outline-warning">
                                             <i class="bi bi-clock-history me-1"></i>Lihat Status
                                         </a>
-                                    @elseif($item['selesai'] && $item['route'])
+                                    @elseif($item['selesai'] && $item['route'] && !($nomor == 7 && !($item['dibuka'] ?? false)))
                                         <a href="{{ route($item['route']) }}" class="btn btn-sm btn-outline-success">
                                             <i class="bi bi-eye me-1"></i>Lihat
                                         </a>

@@ -26,11 +26,6 @@ class PastikanTahapSpmbDibuka
                 ->with('error', 'Sesi peserta tidak ditemukan. Silakan login kembali.');
         }
 
-        $kolomSelesai = "tahap_{$nomorTahap}_selesai";
-        if ($peserta->tahapanSpmb?->$kolomSelesai) {
-            return $next($request);
-        }
-
         $status = $peserta->tahun_ajaran_id
             ? $this->jadwalAlurService->statusTahap(
                 (int) $peserta->tahun_ajaran_id,
@@ -38,6 +33,15 @@ class PastikanTahapSpmbDibuka
                 $nomorTahap,
             )
             : $this->pengaturanService->statusAksesTahap($nomorTahap);
+        // Tahap 7 adalah pengumuman terjadwal: status lulus/tidak lulus tidak
+        // boleh membuka hasil sebelum jadwal publikasi dibuka.
+        if ($nomorTahap !== 7) {
+            $kolomSelesai = "tahap_{$nomorTahap}_selesai";
+            if ($peserta->tahapanSpmb?->$kolomSelesai) {
+                return $next($request);
+            }
+        }
+
         if (!($status['dibuka'] ?? true)) {
             return redirect()->route('peserta.dashboard')
                 ->with('error', $status['alasan'] ?? 'Tahap ini belum dibuka oleh admin.');

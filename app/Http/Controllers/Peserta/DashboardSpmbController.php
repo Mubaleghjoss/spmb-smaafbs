@@ -70,6 +70,7 @@ class DashboardSpmbController extends Controller
             'peserta' => $peserta,
             'tahapan' => $peserta->tahapanSpmb,
             'statusTahapan' => $statusTahapan,
+            'tahap7Dibuka' => (bool) ($statusTahapan[7]['dibuka'] ?? false),
             'sesiTes' => $sesiTes,
             'sesiTesList' => $sesiTesList,
             'tesTahap4Items' => $tesTahap4Items,
@@ -101,7 +102,20 @@ class DashboardSpmbController extends Controller
     {
         $peserta = Peserta::with(['tahapanSpmb', 'formulirSpmb'])->find(session('peserta_id'));
         $pengaturanService = app(\App\Services\PengaturanService::class);
-        
+
+        $statusTahap7 = $peserta?->tahun_ajaran_id
+            ? app(\App\Services\JadwalAlurService::class)->statusTahap(
+                (int) $peserta->tahun_ajaran_id,
+                $peserta->gelombang_pendaftaran_id ? (int) $peserta->gelombang_pendaftaran_id : null,
+                7,
+            )
+            : $pengaturanService->statusAksesTahap(7);
+
+        if (! ($statusTahap7['dibuka'] ?? true)) {
+            return redirect()->route('peserta.dashboard')
+                ->with('error', $statusTahap7['alasan'] ?? 'Pengumuman kelulusan belum dibuka.');
+        }
+
         // Ambil status kelulusan
         $statusKelulusan = $peserta->tahapanSpmb?->status_kelulusan ?? 'menunggu';
         $tahap7Selesai = $peserta->tahapanSpmb?->tahap_7_selesai ?? false;
