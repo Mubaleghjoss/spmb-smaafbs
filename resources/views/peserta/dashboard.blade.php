@@ -330,7 +330,7 @@
         @endif
     @endif
 
-    @if(($kelengkapanPascakelulusan['aktif'] ?? false) && $statusKelulusan === 'lulus' && ($tahapan->tahap_7_selesai ?? false))
+    @if(($kelengkapanPascakelulusan['aktif'] ?? false) && ($tahap7Dibuka ?? false) && $statusKelulusan === 'lulus' && ($tahapan->tahap_7_selesai ?? false))
         <div class="card border-0 shadow-sm mb-4 border-start border-4 border-warning">
             <div class="card-header bg-warning bg-opacity-10 border-0">
                 <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">

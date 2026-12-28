@@ -474,14 +474,6 @@ class DashboardSpmbController extends Controller
             $kolomSelesai = "tahap_{$num}_selesai";
             $statusInfo = $this->cekTahapanDibukaDetail($pengaturanTahapan, $num, $tahapan);
 
-            // Tahap 7 adalah halaman status/SK, bukan tindakan yang menunggu
-            // jadwal. Setelah Tahap 6 lunas peserta selalu dapat membukanya,
-            // namun status selesai tetap hanya ditentukan oleh SK kelulusan.
-            if ($num === 7 && ($tahapan?->tahap_6_selesai ?? false)) {
-                $statusInfo['dibuka'] = true;
-                $statusInfo['alasan'] = null;
-            }
-            
             $selesai = $num === 1 ? ($tahapan?->$kolomSelesai ?? true) : ($tahapan?->$kolomSelesai ?? false);
 
             $route = $selesai ? ($config['route_selesai'] ?? $config['route']) : $config['route'];
@@ -634,6 +626,10 @@ class DashboardSpmbController extends Controller
         }
 
         foreach ($this->ambilTesBelumLengkap($peserta) as $tesBelumLengkap) {
+            if (in_array($tesBelumLengkap['status'] ?? null, ['selesai', 'lulus', 'diloloskan'], true)) {
+                continue;
+            }
+
             $items[] = $tesBelumLengkap;
         }
 
