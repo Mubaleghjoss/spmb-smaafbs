@@ -99,7 +99,7 @@
         <div class="card-body">
             <div class="row text-center g-2">
                 <div class="col">
-                    <a href="{{ route('admin.verifikasi.index') }}" class="text-decoration-none">
+                    <a href="{{ route('admin.verifikasi.index', ['antrean' => 0]) }}" class="text-decoration-none">
                         <div class="border rounded p-3 {{ empty($filter['tahap'] ?? null) ? 'bg-primary text-white' : '' }}">
                             <h4 class="mb-1">{{ $statistik['total_peserta'] }}</h4>
                             <small>Semua</small>
@@ -119,7 +119,7 @@
                 @endphp
                 @for($i = 1; $i <= 7; $i++)
                 <div class="col">
-                    <a href="{{ route('admin.verifikasi.index', ['tahap' => $i]) }}" class="text-decoration-none">
+                    <a href="{{ route('admin.verifikasi.index', ['tahap' => $i, 'antrean' => 0]) }}" class="text-decoration-none">
                         <div class="border rounded p-3 {{ ($filter['tahap'] ?? null) == $i ? 'bg-primary text-white' : '' }}">
                             <h4 class="mb-1">{{ $statistik['peserta_per_tahap'][$i] ?? 0 }}</h4>
                             <small>{{ $tahapanLabel[$i] }}</small>

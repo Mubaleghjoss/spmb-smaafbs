@@ -78,7 +78,9 @@ class VerifikasiSpmbController extends Controller
 
         // Ambil daftar peserta dengan filter
         $filter = $request->only(['tahap', 'status', 'cari', 'antrean']);
-        $filter['antrean'] = $request->boolean('antrean', true);
+        // Default halaman menampilkan peserta sesuai filter tahap yang dipilih.
+        // Mode antrean verifikasi tetap tersedia secara eksplisit melalui antrean=1.
+        $filter['antrean'] = $request->boolean('antrean', false);
         if ($filter['antrean']) {
             $peserta = $this->verifikasiService
                 ->ambilDaftarAntreanMenunggu($this->perPage(request(), 15), $filter['cari'] ?? null)
