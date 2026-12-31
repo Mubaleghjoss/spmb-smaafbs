@@ -109,8 +109,8 @@
                 @php
                     $tahapanLabel = [
                         1 => 'Daftar',
-                        2 => 'Formulir',
-                        3 => 'Bayar',
+                        2 => 'Bayar Formulir',
+                        3 => 'Isi Formulir',
                         4 => 'Tes',
                         5 => 'Wawancara',
                         6 => 'Pelunasan',
