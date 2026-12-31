@@ -129,9 +129,15 @@ class SpmbService
         DB::transaction(function () use ($tahapan, $kolom, $tahap, $peserta, $adminId, $statusLama, $stageLama) {
             $tahapan->$kolom = true;
             
-            // Update tahap saat ini ke tahap berikutnya
+            // Lanjut ke tahap berikutnya yang belum selesai. Pembayaran
+            // formulir dapat selesai lebih dulu, tetapi peserta baru boleh
+            // maju setelah formulir lengkap dikirim.
             if ($tahap >= $tahapan->tahap_saat_ini && $tahap < 7) {
-                $tahapan->tahap_saat_ini = $tahap + 1;
+                $tahapBerikutnya = $tahap + 1;
+                while ($tahapBerikutnya < 7 && (bool) $tahapan->{"tahap_{$tahapBerikutnya}_selesai"}) {
+                    $tahapBerikutnya++;
+                }
+                $tahapan->tahap_saat_ini = $tahapBerikutnya;
             }
             
             $tahapan->save();
@@ -153,6 +159,35 @@ class SpmbService
                 'progress' => $this->progress($tahapan),
                 'cause' => $adminId ? 'manual_jump' : 'normal',
             ]));
+        });
+    }
+
+    /**
+     * Tandai tahap selesai tanpa memajukan peserta melewati tahap yang masih
+     * wajib dikerjakan.
+     */
+    public function tandaiTahapanSelesaiTanpaMemajukan(Peserta $peserta, int $tahap, ?int $adminId = null): void
+    {
+        $tahapan = $peserta->tahapanSpmb ?? $this->buatTahapanAwal($peserta);
+        $kolom = "tahap_{$tahap}_selesai";
+        $statusLama = (bool) $tahapan->$kolom;
+
+        if ($statusLama) {
+            return;
+        }
+
+        DB::transaction(function () use ($tahapan, $kolom, $tahap, $peserta, $adminId, $statusLama) {
+            $tahapan->$kolom = true;
+            $tahapan->save();
+
+            LogTahapanSpmb::create([
+                'peserta_id' => $peserta->id,
+                'tahap' => $tahap,
+                'aksi' => $adminId ? 'manual_update' : 'verifikasi',
+                'status_lama' => $statusLama,
+                'status_baru' => true,
+                'admin_id' => $adminId,
+            ]);
         });
     }
 

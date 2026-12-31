@@ -196,7 +196,10 @@
                     <h6 class="mb-0"><i class="bi bi-3-circle me-2"></i>Tahap 3: Pembayaran Formulir</h6>
                 </div>
                 <div class="card-body">
-                    @php $bayarFormulir = $peserta->pembayaran->where('jenis', 'formulir')->first(); @endphp
+                    @php
+                        $pembayaranFormulirSemua = $peserta->pembayaran->where('jenis', 'formulir');
+                        $bayarFormulir = $pembayaranFormulirSemua->first();
+                    @endphp
                     @if($bayarFormulir)
                         <table class="table table-sm table-borderless mb-0">
                             <tr>
@@ -236,6 +239,27 @@
                             </tr>
                             @endif
                         </table>
+                        @if($pembayaranFormulirSemua->count() > 1)
+                            <hr>
+                            <h6 class="mb-2"><i class="bi bi-clock-history me-1"></i>Riwayat Upload Pembayaran Formulir</h6>
+                            <div class="table-responsive">
+                                <table class="table table-sm align-middle mb-0">
+                                    <thead class="table-light">
+                                        <tr><th>Upload</th><th>Status</th><th>Catatan</th><th>Bukti</th></tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach($pembayaranFormulirSemua as $riwayatBayar)
+                                            <tr>
+                                                <td>{{ $riwayatBayar->created_at?->format('d/m/Y H:i') ?? '-' }}</td>
+                                                <td><span class="badge bg-{{ $riwayatBayar->status === 'terverifikasi' ? 'success' : ($riwayatBayar->status === 'ditolak' ? 'danger' : 'warning') }}">{{ ucfirst($riwayatBayar->status) }}</span></td>
+                                                <td>{{ $riwayatBayar->catatan ?: '-' }}</td>
+                                                <td>@if($riwayatBayar->bukti_file)<a href="{{ Storage::url($riwayatBayar->bukti_file) }}" target="_blank" rel="noopener">Lihat</a>@else-@endif</td>
+                                            </tr>
+                                        @endforeach
+                                    </tbody>
+                                </table>
+                            </div>
+                        @endif
                     @else
                         <div class="text-center text-muted py-3">
                             <i class="bi bi-credit-card fs-1"></i>

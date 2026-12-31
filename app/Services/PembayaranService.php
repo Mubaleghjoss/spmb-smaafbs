@@ -113,7 +113,15 @@ class PembayaranService
                 'nomor_kwitansi' => $nomorKwitansi,
             ]);
             if ($pembayaran->jenis === 'formulir') {
-                $this->spmbService->selesaikanTahapan($pembayaran->peserta, 3, $admin->id);
+                $tahapan = $pembayaran->peserta->tahapanSpmb;
+                if ($tahapan && ! $tahapan->tahap_2_selesai) {
+                    // Pendaftar baru tetap di Tahap 2 sampai formulir lengkap
+                    // dikirim; verifikasi pembayaran hanya membuka aksesnya.
+                    $this->spmbService->tandaiTahapanSelesaiTanpaMemajukan($pembayaran->peserta, 3, $admin->id);
+                } else {
+                    // Kompatibilitas peserta lama yang sudah mengisi formulir.
+                    $this->spmbService->selesaikanTahapan($pembayaran->peserta, 3, $admin->id);
+                }
                 return;
             }
 

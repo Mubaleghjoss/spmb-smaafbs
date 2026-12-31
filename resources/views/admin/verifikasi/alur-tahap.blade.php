@@ -93,9 +93,9 @@
                                 <h6 class="fw-bold mb-1"><i class="bi bi-file-earmark-text me-1"></i>Isi Formulir</h6>
                                 @if(($statistik['formulir_menunggu']??0)>0)<span class="tahap-badge-antre">{{ $statistik['formulir_menunggu'] }} menunggu</span>@else<span class="tahap-badge-ok">Aman</span>@endif
                             </div>
-                            <div class="mb-3 small"><span class="peran-chip chip-peserta"><i class="bi bi-person"></i>Peserta</span> melengkapi biodata &amp; unggah berkas. <span class="peran-chip chip-admin"><i class="bi bi-shield-check"></i>Admin</span> verifikasi formulir.</div>
+                            <div class="mb-3 small"><span class="peran-chip chip-peserta"><i class="bi bi-person"></i>Peserta</span> mengisi formulir lengkap setelah pembayaran formulir terverifikasi. <span class="peran-chip chip-admin"><i class="bi bi-shield-check"></i>Admin</span> memantau kelengkapan dan riwayat.</div>
                             <div class="d-flex flex-wrap gap-2">
-                                <a href="{{ route('admin.verifikasi.formulir') }}" class="btn-aksi btn-verif"><i class="bi bi-clipboard-check me-1"></i>Verifikasi Formulir</a>
+                                <a href="{{ route('admin.verifikasi.index', ['tahap' => 2, 'antrean' => 0]) }}" class="btn-aksi btn-extra"><i class="bi bi-people me-1"></i>Lihat Peserta Tahap 2</a>
                                 <a href="{{ route('admin.pengaturan.spmb') }}?tab=tahap2" class="btn-aksi btn-atur"><i class="bi bi-gear me-1"></i>Atur Jadwal/Teks</a>
                             </div>
                         </div>

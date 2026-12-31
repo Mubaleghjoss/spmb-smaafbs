@@ -360,17 +360,33 @@
                                     
                                     @switch($tahapSaatIni)
                                         @case(2)
-                                            {{-- Tahap 2: Peserta belum mengisi formulir --}}
-                                            @if($p->formulirSpmb)
-                                                <a href="{{ route('admin.verifikasi.formulir.detail', $p->formulirSpmb) }}" 
-                                                   class="btn btn-sm btn-{{ $p->formulirSpmb->status_verifikasi === 'menunggu' ? 'warning' : 'outline-success' }}">
-                                                    <i class="bi bi-file-earmark-check me-1"></i>Belum Isi Formulir
+                                            {{-- Tahap 2: pembayaran adalah prerequisite formulir --}}
+                                            @php
+                                                $statusBayarFormulir = $bayarFormulir?->status;
+                                                $statusFormulir = $p->formulirSpmb?->status_verifikasi;
+                                            @endphp
+                                            @if($statusBayarFormulir === 'menunggu')
+                                                <a href="{{ route('admin.verifikasi.pembayaran-formulir') }}" class="btn btn-sm btn-warning">
+                                                    <i class="bi bi-hourglass-split me-1"></i>Menunggu Verifikasi Pembayaran
+                                                </a>
+                                            @elseif($statusBayarFormulir === 'ditolak' || !$statusBayarFormulir)
+                                                <a href="{{ route('admin.verifikasi.pembayaran-formulir') }}" class="btn btn-sm btn-outline-secondary">
+                                                    <i class="bi bi-credit-card me-1"></i>Menunggu Pembayaran
+                                                </a>
+                                            @elseif($statusBayarFormulir === 'terverifikasi' && in_array($statusFormulir, ['terkirim', 'terverifikasi'], true))
+                                                <a href="{{ route('admin.verifikasi.formulir.detail', $p->formulirSpmb) }}" class="btn btn-sm btn-outline-success">
+                                                    <i class="bi bi-file-earmark-check me-1"></i>Formulir Terkirim
                                                 </a>
                                             @else
-                                                <a href="{{ route('admin.verifikasi.formulir') }}"
-                                                   class="btn btn-sm btn-outline-secondary">
-                                                    <i class="bi bi-file-earmark-x me-1"></i>Belum Isi Formulir
-                                                </a>
+                                                @if($p->formulirSpmb)
+                                                    <a href="{{ route('admin.verifikasi.formulir.detail', $p->formulirSpmb) }}" class="btn btn-sm btn-info">
+                                                        <i class="bi bi-pencil-square me-1"></i>Formulir Terbuka
+                                                    </a>
+                                                @else
+                                                    <a href="{{ route('admin.verifikasi.formulir') }}" class="btn btn-sm btn-outline-secondary">
+                                                        <i class="bi bi-file-earmark-x me-1"></i>Formulir Belum Dibuat
+                                                    </a>
+                                                @endif
                                             @endif
                                             @break
                                         
