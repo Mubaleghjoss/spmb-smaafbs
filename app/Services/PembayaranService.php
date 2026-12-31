@@ -115,11 +115,11 @@ class PembayaranService
             if ($pembayaran->jenis === 'formulir') {
                 $tahapan = $pembayaran->peserta->tahapanSpmb;
                 if ($tahapan && ! $tahapan->tahap_2_selesai) {
-                    // Pendaftar baru tetap di Tahap 2 sampai formulir lengkap
-                    // dikirim; verifikasi pembayaran hanya membuka aksesnya.
+                    // Pendaftar baru masuk ke Tahap 3 (Isi Formulir) setelah
+                    // pembayaran Tahap 2 terverifikasi.
                     $this->spmbService->tandaiTahapanSelesaiTanpaMemajukan($pembayaran->peserta, 3, $admin->id);
                     $tahapan->refresh();
-                    $tahapan->tahap_saat_ini = 2;
+                    $tahapan->tahap_saat_ini = 3;
                     $tahapan->save();
                 } else {
                     // Kompatibilitas peserta lama yang sudah mengisi formulir.

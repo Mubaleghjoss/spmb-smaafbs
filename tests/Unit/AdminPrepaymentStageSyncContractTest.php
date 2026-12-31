@@ -6,7 +6,7 @@ use PHPUnit\Framework\TestCase;
 
 final class AdminPrepaymentStageSyncContractTest extends TestCase
 {
-    public function test_payment_verification_does_not_skip_incomplete_form_stage(): void
+    public function test_stage_two_payment_and_stage_three_form_are_synced_across_admin_views(): void
     {
         $paymentService = file_get_contents(__DIR__ . '/../../app/Services/PembayaranService.php');
         $stageService = file_get_contents(__DIR__ . '/../../app/Services/SpmbService.php');
@@ -18,7 +18,10 @@ final class AdminPrepaymentStageSyncContractTest extends TestCase
         self::assertStringContainsString('tahapBerikutnya', $stageService);
         self::assertStringContainsString('Menunggu Verifikasi Pembayaran', $adminView);
         self::assertStringContainsString('Menunggu Pembayaran', $adminView);
+        self::assertStringContainsString("2 => 'Bayar Formulir'", $adminView);
+        self::assertStringContainsString("3 => 'Isi Formulir'", $adminView);
+        self::assertStringContainsString('Tahap 2: Bayar Formulir', $historyView);
+        self::assertStringContainsString('Tahap 3: Isi Formulir SPMB', $historyView);
         self::assertStringContainsString("orderByDesc('id')", file_get_contents(__DIR__ . '/../../app/Http/Controllers/Admin/VerifikasiSpmbController.php'));
-        self::assertStringContainsString('Tahap 3: Pembayaran Formulir', $historyView);
     }
 }

@@ -238,7 +238,7 @@
                                         <input type="number" name="biaya_formulir" class="form-control"
                                                value="{{ old('biaya_formulir', $spmb['biaya_formulir']) }}" min="0">
                                     </div>
-                                    <small class="text-muted">Biaya yang dibayar peserta saat mendaftar (Tahap 3)</small>
+                                    <small class="text-muted">Biaya yang dibayar peserta saat mendaftar (Tahap 2)</small>
                                 </div>
                             </div>
                         </div>
@@ -283,7 +283,7 @@
                                 <h6 class="mb-0"><i class="bi bi-cash-stack me-2"></i>Biaya Berdasarkan Domisili</h6>
                             </div>
                             <div class="card-body">
-                                <p class="text-muted small">Nominal formulir dipakai pada tagihan Tahap 3. Nominal total tampil sebagai informasi biaya pada dashboard peserta.</p>
+                                <p class="text-muted small">Nominal formulir dipakai pada tagihan Tahap 2. Nominal total tampil sebagai informasi biaya pada dashboard peserta.</p>
                                 @php
                                     $wilayahBiaya = [
                                         'dalam_kota' => 'Dalam Tangerang Kota',

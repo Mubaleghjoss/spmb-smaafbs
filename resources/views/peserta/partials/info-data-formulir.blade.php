@@ -1,6 +1,6 @@
 {{--
     Info: data identitas surat pernyataan SELALU dibaca dari Formulir Biodata
-    (Tahap 2) — tidak disimpan sebagai salinan. Jadi memperbaiki formulir
+    (Tahap 3) — tidak disimpan sebagai salinan. Jadi memperbaiki formulir
     otomatis memperbaiki surat pernyataan beserta PDF-nya.
 
     Parameter: $formulir (App\Models\FormulirSpmb|null)
@@ -11,7 +11,7 @@
         <div class="fw-semibold" style="font-size:.9rem;">Mengikuti Formulir Biodata</div>
         <div style="font-size:.82rem;">
             Nama, tempat &amp; tanggal lahir, alamat, dan data orang tua/wali di bawah diambil langsung dari
-            formulir Tahap 2, jadi tidak perlu ditulis ulang.
+            formulir Tahap 3, jadi tidak perlu ditulis ulang.
             @if(empty($formulir))
                 <span class="text-danger fw-semibold">Formulir biodata belum terisi</span>, sehingga kolom di bawah masih kosong — silakan isi formulirnya lebih dulu.
             @else

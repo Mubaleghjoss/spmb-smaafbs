@@ -422,8 +422,8 @@
                     @php
                         $tahapan = [
                             1 => ['label' => 'Pendaftaran', 'icon' => 'bi-person-plus-fill', 'color' => '#6366f1'],
-                            2 => ['label' => 'Isi Formulir', 'icon' => 'bi-file-earmark-text-fill', 'color' => '#3b82f6'],
-                            3 => ['label' => 'Bayar Formulir', 'icon' => 'bi-credit-card-fill', 'color' => '#f59e0b'],
+                            2 => ['label' => 'Bayar Formulir', 'icon' => 'bi-credit-card-fill', 'color' => '#f59e0b'],
+                            3 => ['label' => 'Isi Formulir', 'icon' => 'bi-file-earmark-text-fill', 'color' => '#3b82f6'],
                             4 => ['label' => 'Tes Online', 'icon' => 'bi-pencil-square', 'color' => '#8b5cf6'],
                             5 => ['label' => 'Wawancara', 'icon' => 'bi-chat-dots-fill', 'color' => '#ec4899'],
                             6 => ['label' => 'Pelunasan', 'icon' => 'bi-cash-coin', 'color' => '#f97316'],
@@ -608,7 +608,7 @@
                     @php
                         $tahapSaatIni = $peserta->tahap_saat_ini;
                         $tahapLabels = [
-                            1 => 'Pendaftaran', 2 => 'Isi Formulir', 3 => 'Bayar Formulir',
+                            1 => 'Pendaftaran', 2 => 'Bayar Formulir', 3 => 'Isi Formulir',
                             4 => 'Tes Online', 5 => 'Wawancara', 6 => 'Pelunasan', 7 => 'Kelulusan'
                         ];
                         $tahapColors = [

@@ -6,7 +6,7 @@ use PHPUnit\Framework\TestCase;
 
 class ParticipantRegistrationStageFlowTest extends TestCase
 {
-    public function test_new_registration_opens_payment_stage_before_full_form(): void
+    public function test_new_registration_opens_payment_as_stage_two_and_full_form_as_stage_three(): void
     {
         $registration = file_get_contents(__DIR__.'/../../app/Http/Controllers/PendaftaranController.php');
         $payment = file_get_contents(__DIR__.'/../../app/Http/Controllers/Peserta/PembayaranController.php');
@@ -21,7 +21,11 @@ class ParticipantRegistrationStageFlowTest extends TestCase
         self::assertStringContainsString('bolehAksesUploadFormulir', $payment);
         self::assertStringContainsString('redirectJikaBelumBayar', $form);
         self::assertStringContainsString('tandaiTahapanSelesaiTanpaMemajukan', $paymentService);
-        self::assertStringContainsString("2 => ['internal' => 2", $dashboard);
-        self::assertStringContainsString("3 => ['internal' => 4", $dashboard);
+        self::assertStringContainsString("2 => ['internal' => 3", $dashboard);
+        self::assertStringContainsString("3 => ['internal' => 2", $dashboard);
+        self::assertStringContainsString("'label' => 'Bayar Formulir SPMB'", $dashboard);
+        self::assertStringContainsString("'label' => 'Isi Formulir SPMB'", $dashboard);
+        self::assertStringContainsString('$tahapan->tahap_saat_ini = 3', $paymentService);
+        self::assertStringContainsString('$peserta->tahapanSpmb->tahap_saat_ini = 4', file_get_contents(__DIR__.'/../../app/Services/FormulirSpmbService.php'));
     }
 }

@@ -115,13 +115,13 @@
             </div>
         </div>
 
-        {{-- Tahap 2: Formulir --}}
+        {{-- Tahap 2: Pembayaran Formulir --}}
         <div class="col-lg-3 col-md-4 col-sm-6 mb-3">
             <div class="card h-100 border-0 shadow-sm border-start border-3 border-primary">
                 <div class="card-body p-3">
                     <span class="badge bg-primary mb-2">Tahap 2</span>
-                    <h6 class="mb-1"><i class="bi bi-file-earmark-text me-1 text-primary"></i>Isi Formulir</h6>
-                    <p class="text-muted small mb-2">Tanggal, jam, dan status akses pengisian formulir peserta.</p>
+                    <h6 class="mb-1"><i class="bi bi-credit-card me-1 text-primary"></i>Bayar Formulir</h6>
+                    <p class="text-muted small mb-2">Tanggal, jam, dan status akses pembayaran formulir peserta.</p>
                     <a href="{{ route('admin.pengaturan.spmb') }}?tab=tahap2" class="btn btn-sm btn-outline-primary">
                         <i class="bi bi-gear me-1"></i>Kelola
                     </a>
@@ -129,13 +129,13 @@
             </div>
         </div>
 
-        {{-- Tahap 3: Pembayaran Formulir --}}
+        {{-- Tahap 3: Isi Formulir --}}
         <div class="col-lg-3 col-md-4 col-sm-6 mb-3">
             <div class="card h-100 border-0 shadow-sm border-start border-3" style="border-color:#fd7e14!important">
                 <div class="card-body p-3">
                     <span class="badge mb-2" style="background:#fd7e14">Tahap 3</span>
-                    <h6 class="mb-1"><i class="bi bi-credit-card me-1" style="color:#fd7e14"></i>Bayar Formulir</h6>
-                    <p class="text-muted small mb-2">Jadwal akses, rekening bank, dan pembayaran formulir.</p>
+                    <h6 class="mb-1"><i class="bi bi-file-earmark-text me-1" style="color:#fd7e14"></i>Isi Formulir</h6>
+                    <p class="text-muted small mb-2">Jadwal akses pengisian formulir setelah pembayaran Tahap 2 terverifikasi.</p>
                     <a href="{{ route('admin.pengaturan.spmb') }}?tab=tahap3" class="btn btn-sm btn-outline-secondary" style="border-color:#fd7e14;color:#fd7e14">
                         <i class="bi bi-gear me-1"></i>Kelola
                     </a>

@@ -25,7 +25,7 @@ class PembayaranController extends Controller
         $peserta = Peserta::with(['tahapanSpmb', 'formulirSpmb'])->find(session('peserta_id'));
         if (! $this->bolehAksesUploadFormulir($peserta)) {
             return redirect()->route('peserta.dashboard')
-                ->with('error', 'Selesaikan formulir terlebih dahulu sebelum upload bukti pembayaran.');
+                ->with('error', 'Lengkapi data awal pendaftaran terlebih dahulu sebelum upload bukti pembayaran formulir.');
         }
 
         $pembayaran = $this->pembayaranService->ambilPembayaranPeserta($peserta, 'formulir');
@@ -59,7 +59,7 @@ class PembayaranController extends Controller
         $peserta = Peserta::with(['tahapanSpmb', 'formulirSpmb'])->find(session('peserta_id'));
         if (! $this->bolehAksesUploadFormulir($peserta)) {
             return redirect()->route('peserta.dashboard')
-                ->with('error', 'Selesaikan formulir terlebih dahulu sebelum upload bukti pembayaran.');
+                ->with('error', 'Lengkapi data awal pendaftaran terlebih dahulu sebelum upload bukti pembayaran formulir.');
         }
 
         $rincianBiaya = $this->biayaSpmbService->untukFormulir(

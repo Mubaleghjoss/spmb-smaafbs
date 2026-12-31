@@ -71,9 +71,9 @@ class DashboardSpmbController extends Controller
         return view('peserta.dashboard', [
             'peserta' => $peserta,
             'tahapan' => $peserta->tahapanSpmb,
-            'tahapTampilanSaatIni' => $this->nomorTahapTampilan((int) ($peserta->tahapanSpmb?->tahap_saat_ini ?? 1)),
+            'tahapTampilanSaatIni' => $this->nomorTahapTampilan($peserta),
             'statusTahapan' => $statusTahapan,
-            'tahap7Dibuka' => (bool) ($statusTahapan[6]['dibuka'] ?? false),
+            'tahap7Dibuka' => (bool) ($statusTahapan[7]['dibuka'] ?? false),
             'sesiTes' => $sesiTes,
             'sesiTesList' => $sesiTesList,
             'tesTahap4Items' => $tesTahap4Items,
@@ -464,20 +464,29 @@ class DashboardSpmbController extends Controller
         $pengaturanService = app(\App\Services\PengaturanService::class);
         $pengaturanTahapan = $pengaturanService->ambilPengaturanTahapan();
         
-        $tahapanConfig = [
+        $tahapConfig = [
             1 => ['internal' => 1, 'enum' => TahapanSpmbEnum::BUAT_AKUN, 'icon' => 'person-plus', 'route' => null, 'route_selesai' => null, 'aksi' => null],
-            2 => ['internal' => 2, 'enum' => TahapanSpmbEnum::ISI_FORMULIR, 'label' => 'Formulir & Pembayaran SPMB', 'deskripsi' => 'Bayar formulir terlebih dahulu, lalu lengkapi formulir SPMB setelah pembayaran diverifikasi', 'icon' => 'file-earmark-text', 'route' => 'peserta.pembayaran.formulir', 'route_selesai' => 'peserta.formulir.review', 'aksi' => 'Bayar Formulir'],
-            3 => ['internal' => 4, 'enum' => TahapanSpmbEnum::TES_ONLINE, 'icon' => 'laptop', 'route' => 'ujian.index', 'route_selesai' => 'ujian.index', 'aksi' => 'Mulai Tes'],
-            4 => ['internal' => 5, 'enum' => TahapanSpmbEnum::WAWANCARA, 'icon' => 'people', 'route' => 'peserta.wawancara.info', 'route_selesai' => 'peserta.wawancara.info', 'aksi' => 'Lihat Info'],
-            5 => ['internal' => 6, 'enum' => TahapanSpmbEnum::BAYAR_PERTAMA, 'icon' => 'wallet2', 'route' => 'peserta.pembayaran.pelunasan', 'route_selesai' => 'peserta.pembayaran.status-pelunasan', 'aksi' => 'Upload Bukti'],
-            6 => ['internal' => 7, 'enum' => TahapanSpmbEnum::RESMI_DITERIMA, 'icon' => 'mortarboard', 'route' => 'peserta.konfirmasi-diterima', 'route_selesai' => 'peserta.konfirmasi-diterima', 'aksi' => 'Lihat Info'],
+            2 => ['internal' => 3, 'enum' => TahapanSpmbEnum::BAYAR_FORMULIR, 'label' => 'Bayar Formulir SPMB', 'deskripsi' => 'Transfer biaya formulir dan upload bukti pembayaran untuk membuka formulir lengkap', 'icon' => 'credit-card', 'route' => 'peserta.pembayaran.formulir', 'route_selesai' => 'peserta.pembayaran.status-formulir', 'aksi' => 'Bayar Formulir'],
+            3 => ['internal' => 2, 'enum' => TahapanSpmbEnum::ISI_FORMULIR, 'label' => 'Isi Formulir SPMB', 'deskripsi' => 'Lengkapi dan kirim formulir SPMB setelah pembayaran formulir terverifikasi', 'icon' => 'file-earmark-text', 'route' => 'peserta.formulir.isi', 'route_selesai' => 'peserta.formulir.review', 'aksi' => 'Isi Formulir'],
+            4 => ['internal' => 4, 'enum' => TahapanSpmbEnum::TES_ONLINE, 'icon' => 'laptop', 'route' => 'ujian.index', 'route_selesai' => 'ujian.index', 'aksi' => 'Mulai Tes'],
+            5 => ['internal' => 5, 'enum' => TahapanSpmbEnum::WAWANCARA, 'icon' => 'people', 'route' => 'peserta.wawancara.info', 'route_selesai' => 'peserta.wawancara.info', 'aksi' => 'Lihat Info'],
+            6 => ['internal' => 6, 'enum' => TahapanSpmbEnum::BAYAR_PERTAMA, 'icon' => 'wallet2', 'route' => 'peserta.pembayaran.pelunasan', 'route_selesai' => 'peserta.pembayaran.status-pelunasan', 'aksi' => 'Upload Bukti'],
+            7 => ['internal' => 7, 'enum' => TahapanSpmbEnum::RESMI_DITERIMA, 'icon' => 'mortarboard', 'route' => 'peserta.konfirmasi-diterima', 'route_selesai' => 'peserta.konfirmasi-diterima', 'aksi' => 'Lihat Info'],
         ];
         
         $result = [];
-        foreach ($tahapanConfig as $num => $config) {
+        foreach ($tahapConfig as $num => $config) {
             $internal = $config['internal'];
             $kolomSelesai = "tahap_{$internal}_selesai";
             $statusInfo = $this->cekTahapanDibukaDetail($pengaturanTahapan, $internal, $tahapan);
+            if ($num === 2) {
+                $statusInfo = ['dibuka' => (bool) ($tahapan?->tahap_1_selesai ?? false), 'alasan' => null, 'tanggal_buka' => null, 'jadwal_label' => null, 'metode_pelaksanaan' => null, 'panduan_online' => null, 'keterangan' => null];
+            } elseif ($num === 3) {
+                $statusInfo['dibuka'] = (bool) ($tahapan?->tahap_3_selesai ?? false);
+                if (! $statusInfo['dibuka']) {
+                    $statusInfo['alasan'] = 'Verifikasi pembayaran formulir terlebih dahulu';
+                }
+            }
 
             $selesai = $internal === 1 ? ($tahapan?->$kolomSelesai ?? true) : ($tahapan?->$kolomSelesai ?? false);
 
@@ -496,8 +505,8 @@ class DashboardSpmbController extends Controller
                         : 'Lihat Status Pembayaran';
                 }
                 if ($pembayaranFormulir?->status === 'terverifikasi') {
-                    $route = 'peserta.formulir.isi';
-                    $aksi = 'Isi Formulir Lengkap';
+                    $route = $config['route_selesai'];
+                    $aksi = 'Lihat Status Pembayaran';
                 }
             }
             
@@ -521,15 +530,22 @@ class DashboardSpmbController extends Controller
         return $result;
     }
 
-    private function nomorTahapTampilan(int $tahapInternal): int
+    private function nomorTahapTampilan(Peserta $peserta): int
     {
-        return match ($tahapInternal) {
+        $tahapan = $peserta->tahapanSpmb;
+        if (! $tahapan || ! $tahapan->tahap_1_selesai) {
+            return 1;
+        }
+        if (($peserta->pembayaran->firstWhere('jenis', 'formulir')?->status ?? null) !== 'terverifikasi') {
+            return 2;
+        }
+        if (! $tahapan->tahap_2_selesai) {
+            return 3;
+        }
+        return match ((int) $tahapan->tahap_saat_ini) {
             1 => 1,
-            2, 3 => 2,
-            4 => 3,
-            5 => 4,
-            6 => 5,
-            default => 6,
+            2, 3 => 3,
+            default => (int) $tahapan->tahap_saat_ini,
         };
     }
 

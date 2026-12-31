@@ -71,7 +71,7 @@
             <div class="card-body collapse" id="informasi-biaya-spmb">
                 <div class="row align-items-center g-3">
                     <div class="col-md-5">
-                        <div class="small text-muted">Biaya formulir (Tahap 3)</div>
+                        <div class="small text-muted">Biaya formulir (Tahap 2)</div>
                         <div class="fs-4 fw-bold text-success">Rp {{ number_format($rincianBiaya['formulir'], 0, ',', '.') }}</div>
                         <div class="small text-muted mt-2">Total biaya</div>
                         <div class="fs-5 fw-bold">Rp {{ number_format($rincianBiaya['total'], 0, ',', '.') }}</div>
@@ -172,7 +172,7 @@
                 </div>
                 <div class="col-sm-6 col-lg-2">
                     <div class="text-muted small">Tahap Saat Ini</div>
-                    <div class="fw-bold">Tahap {{ $tahapTampilanSaatIni ?? 1 }} dari 6</div>
+                    <div class="fw-bold">Tahap {{ $tahapTampilanSaatIni ?? 1 }} dari 7</div>
                 </div>
                 <div class="col-sm-6 col-lg-2">
                     <div class="text-muted small">Status Kuota</div>
@@ -211,10 +211,10 @@
                 'Lihat Tahap Pendaftaran',
             ],
             !($tahapan->tahap_2_selesai ?? false) => [
-                'Tahap 2 belum selesai',
-                'Lengkapi dan kirim formulir biodata beserta berkas wajib agar pembayaran formulir dapat dibuka.',
+                'Tahap 3 belum selesai',
+                'Lengkapi dan kirim formulir biodata beserta berkas wajib setelah pembayaran formulir Tahap 2 terverifikasi.',
                 route('peserta.formulir.isi'),
-                'Lengkapi Formulir',
+                'Isi Formulir',
             ],
             default => [
                 'Tahap 3 belum selesai',
@@ -403,17 +403,17 @@
                 <div class="list-group-item py-3">
                     <div class="d-flex align-items-start">
                         <div class="flex-shrink-0 me-3">
-                            @if($nomor == 6 && ($item['dibuka'] ?? false) && $statusKelulusan === 'tidak_lulus')
+                            @if($nomor == 7 && ($item['dibuka'] ?? false) && $statusKelulusan === 'tidak_lulus')
                                 {{-- Tahap 7 dengan status tidak lulus - warna merah --}}
                                 <div class="rounded-circle bg-danger text-white d-flex align-items-center justify-content-center" style="width: 45px; height: 45px;">
                                     <i class="bi bi-x-lg fs-5"></i>
                                 </div>
-                            @elseif($nomor == 6 && ($item['dibuka'] ?? false) && $statusKelulusan === 'lulus' && ($tahapan->tahap_7_selesai ?? false))
+                            @elseif($nomor == 7 && ($item['dibuka'] ?? false) && $statusKelulusan === 'lulus' && ($tahapan->tahap_7_selesai ?? false))
                                 {{-- Tahap 7 dengan status lulus - warna hijau --}}
                                 <div class="rounded-circle bg-success text-white d-flex align-items-center justify-content-center" style="width: 45px; height: 45px;">
                                     <i class="bi bi-check-lg fs-5"></i>
                                 </div>
-                            @elseif($item['selesai'] && !($nomor == 6 && !($item['dibuka'] ?? false)))
+                            @elseif($item['selesai'] && !($nomor == 7 && !($item['dibuka'] ?? false)))
                                 <div class="rounded-circle bg-success text-white d-flex align-items-center justify-content-center" style="width: 45px; height: 45px;">
                                     <i class="bi bi-check-lg fs-5"></i>
                                 </div>
@@ -430,13 +430,13 @@
                         <div class="flex-grow-1">
                             <div class="d-flex justify-content-between align-items-start">
                                 <div>
-                                    @if($nomor == 6 && ($item['dibuka'] ?? false) && $statusKelulusan === 'tidak_lulus')
+                                    @if($nomor == 7 && ($item['dibuka'] ?? false) && $statusKelulusan === 'tidak_lulus')
                                         {{-- Tahap 7 tidak lulus --}}
                                         <h6 class="mb-1 text-danger">
                                             <span class="stage-title-number">Tahap {{ $nomor }} — </span><i class="bi bi-{{ $item['icon'] }} me-2"></i>{{ $item['label'] }}
                                         </h6>
                                         <p class="text-danger small mb-2">Maaf, Anda belum diqodar menjadi peserta didik {{ $branding['nama_institusi'] ?? 'SMA Al Furqon Boarding School' }}</p>
-                                    @elseif($nomor == 6 && ($item['dibuka'] ?? false) && $statusKelulusan === 'lulus' && ($tahapan->tahap_7_selesai ?? false))
+                                    @elseif($nomor == 7 && ($item['dibuka'] ?? false) && $statusKelulusan === 'lulus' && ($tahapan->tahap_7_selesai ?? false))
                                         {{-- Tahap 7 lulus --}}
                                         <h6 class="mb-1 text-success">
                                             <span class="stage-title-number">Tahap {{ $nomor }} — </span><i class="bi bi-{{ $item['icon'] }} me-2"></i>{{ $item['label'] }}
@@ -456,13 +456,13 @@
                                     @endif
 
                                     {{-- Catatan/note dari admin untuk tahap ini (per periode) --}}
-                                    @if(!empty($item['keterangan']) && !($nomor == 4 && stripos($item['keterangan'] ?? '', 'belum ada jadwal wawancara offline') !== false))
+                                    @if(!empty($item['keterangan']) && !($nomor == 5 && stripos($item['keterangan'] ?? '', 'belum ada jadwal wawancara offline') !== false))
                                         <div class="alert alert-light border py-2 px-3 mb-2 small">
                                             <i class="bi bi-pin-angle me-1 text-success"></i>{{ $item['keterangan'] }}
                                         </div>
                                     @endif
 
-                                    @if($nomor == 4 && ($item['metode_pelaksanaan'] ?? null) === 'online')
+                                    @if($nomor == 5 && ($item['metode_pelaksanaan'] ?? null) === 'online')
                                         @php
                                             $panduanOnline = $item['panduan_online'] ?: 'Wawancara Tahap 5 dilaksanakan secara online. Silakan lengkapi 6 langkah Tahap 5 pada halaman ini. Peserta tidak perlu menunggu jadwal wawancara offline, membawa dokumen fisik, atau hadir langsung.';
                                         @endphp
@@ -470,7 +470,7 @@
                                             <i class="bi bi-camera-video me-1"></i>
                                             {!! nl2br(e($panduanOnline)) !!}
                                         </div>
-                                    @elseif($nomor == 4 && ($item['metode_pelaksanaan'] ?? null) === 'offline')
+                                    @elseif($nomor == 5 && ($item['metode_pelaksanaan'] ?? null) === 'offline')
                                         <div class="alert alert-warning border py-2 px-3 mb-2 small">
                                             <i class="bi bi-geo-alt me-1"></i>
                                             Wawancara Tahap 5 dilaksanakan secara offline / tatap muka.
@@ -503,7 +503,7 @@
                                         </div>
                                     @endif
 
-                                    @if($nomor == 3 && !empty($tesTahap4Items ?? []))
+                                    @if($nomor == 4 && !empty($tesTahap4Items ?? []))
                                         <div class="alert alert-info border mt-2 mb-0 py-2 px-3 small">
                                             <div class="fw-semibold mb-2">
                                                 <i class="bi bi-list-check me-1"></i>Daftar tes Tahap 4
@@ -530,8 +530,8 @@
                                         </div>
                                     @endif
 
-                                    {{-- Info berkas belum lengkap untuk tahap 2 (Isi Formulir) --}}
-                                    @if($nomor == 2 && $item['selesai'] && isset($berkasBelumLengkap) && $berkasBelumLengkap['count'] > 0)
+                                    {{-- Info berkas belum lengkap untuk tahap 3 (Isi Formulir) --}}
+                                    @if($nomor == 3 && $item['selesai'] && isset($berkasBelumLengkap) && $berkasBelumLengkap['count'] > 0)
                                         <div class="alert alert-warning py-2 px-3 mb-2 small">
                                             <i class="bi bi-exclamation-triangle me-1"></i>
                                             <strong>Perhatian:</strong> Ada {{ $berkasBelumLengkap['count'] }} berkas yang belum diunggah. 
@@ -540,7 +540,7 @@
                                     @endif
 
                                     {{-- Tombol "Kabari Tim SPMB" saat formulir tahap 2 menunggu verifikasi --}}
-                                    @if($nomor == 2 && ($peserta->formulirSpmb->status_verifikasi ?? '') === 'menunggu')
+                                    @if($nomor == 3 && ($peserta->formulirSpmb->status_verifikasi ?? '') === 'menunggu')
                                         @php
                                             $timList = collect($kontakTimSpmb ?? [])->filter(fn($k) => !empty($k['whatsapp']))->values();
                                             if ($timList->isEmpty() && !empty($whatsappSpmb)) {
@@ -566,7 +566,7 @@
                                     @endif
                                     
                                     {{-- Tahap 5 (Wawancara): jelaskan progres 6 langkah & apa yang ditunggu --}}
-                                    @if($nomor == 4 && !$item['selesai'] && $item['dibuka'])
+                                    @if($nomor == 5 && !$item['selesai'] && $item['dibuka'])
                                         @php
                                             $w5 = $peserta->wawancara;
                                             $langkah5 = [
@@ -621,17 +621,17 @@
                                         </div>
                                     @endif
 
-                                    @if($nomor == 6 && ($item['dibuka'] ?? false) && $statusKelulusan === 'tidak_lulus')
+                                    @if($nomor == 7 && ($item['dibuka'] ?? false) && $statusKelulusan === 'tidak_lulus')
                                         <span class="badge bg-danger"><i class="bi bi-x-circle me-1"></i>Tidak Lulus</span>
-                                    @elseif($nomor == 6 && ($item['dibuka'] ?? false) && $statusKelulusan === 'lulus' && ($tahapan->tahap_7_selesai ?? false))
+                                    @elseif($nomor == 7 && ($item['dibuka'] ?? false) && $statusKelulusan === 'lulus' && ($tahapan->tahap_7_selesai ?? false))
                                         <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>Lulus</span>
-                                    @elseif($item['selesai'] && !($nomor == 6 && !($item['dibuka'] ?? false)))
+                                    @elseif($item['selesai'] && !($nomor == 7 && !($item['dibuka'] ?? false)))
                                         <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>Selesai</span>
                                     @elseif($item['dibuka'] && $nomor == ($tahapTampilanSaatIni ?? 1))
                                         <span class="badge bg-warning text-dark"><i class="bi bi-clock me-1"></i>Sedang Berlangsung</span>
                                         
                                         {{-- Info khusus untuk tahap 4 (Tes Online) jika sudah mengerjakan tapi tidak lulus --}}
-                                        @if($nomor == 3 && isset($sesiTesList) && $sesiTesList->count() > 0)
+                                        @if($nomor == 4 && isset($sesiTesList) && $sesiTesList->count() > 0)
                                             @foreach($sesiTesList as $sesiItem)
                                                 @if($sesiItem->status === 'timeout')
                                                     <div class="alert alert-warning mt-2 mb-0 py-2 px-3 small">
@@ -657,7 +657,7 @@
                                                     </div>
                                                 @endif
                                             @endforeach
-                                        @elseif($nomor == 3 && isset($sesiTes) && $sesiTes)
+                                        @elseif($nomor == 4 && isset($sesiTes) && $sesiTes)
                                             @if($sesiTes->status === 'timeout')
                                                 <div class="alert alert-warning mt-2 mb-0 py-2 px-3 small">
                                                     <i class="bi bi-hourglass-bottom me-1"></i>
@@ -703,19 +703,19 @@
                                 </div>
                                 
                                 <div class="flex-shrink-0 ms-3">
-                                    @if($nomor == 6 && ($item['dibuka'] ?? false) && $statusKelulusan === 'tidak_lulus')
+                                    @if($nomor == 7 && ($item['dibuka'] ?? false) && $statusKelulusan === 'tidak_lulus')
                                         <a href="{{ route('peserta.konfirmasi-diterima') }}" class="btn btn-sm btn-outline-danger">
                                             <i class="bi bi-eye me-1"></i>Lihat Detail
                                         </a>
-                                    @elseif($nomor == 6 && ($item['dibuka'] ?? false) && $statusKelulusan === 'lulus' && ($tahapan->tahap_7_selesai ?? false))
+                                    @elseif($nomor == 7 && ($item['dibuka'] ?? false) && $statusKelulusan === 'lulus' && ($tahapan->tahap_7_selesai ?? false))
                                         <a href="{{ route('peserta.konfirmasi-diterima') }}" class="btn btn-sm btn-outline-success">
                                             <i class="bi bi-eye me-1"></i>Lihat Detail
                                         </a>
-                                    @elseif($nomor == 6 && ($item['dibuka'] ?? false) && ($tahapan->tahap_6_selesai ?? false))
+                                    @elseif($nomor == 7 && ($item['dibuka'] ?? false) && ($tahapan->tahap_6_selesai ?? false))
                                         <a href="{{ route('peserta.konfirmasi-diterima') }}" class="btn btn-sm btn-outline-warning">
                                             <i class="bi bi-clock-history me-1"></i>Lihat Status
                                         </a>
-                                    @elseif($item['selesai'] && $item['route'] && !($nomor == 6 && !($item['dibuka'] ?? false)))
+                                    @elseif($item['selesai'] && $item['route'] && !($nomor == 7 && !($item['dibuka'] ?? false)))
                                         <a href="{{ route($item['route']) }}" class="btn btn-sm btn-outline-success">
                                             <i class="bi bi-eye me-1"></i>Lihat
                                         </a>
@@ -741,11 +741,11 @@
         </div>
         @if(!($statusTahapan[2]['selesai'] ?? false) && (($statusTahapan[2]['dibuka'] ?? false) || ($tahapan->tahap_1_selesai ?? false)))
         <div class="col-md-4 mb-3">
-            <a href="{{ route('peserta.formulir.isi') }}" class="card border-0 shadow-sm text-decoration-none h-100">
+            <a href="{{ $buktiFormulirTerkirim ? route('peserta.pembayaran.status-formulir') : route('peserta.pembayaran.formulir') }}" class="card border-0 shadow-sm text-decoration-none h-100">
                 <div class="card-body text-center py-4">
-                    <i class="bi bi-file-earmark-text text-primary fs-1 mb-2"></i>
-                    <h6 class="mb-0">Isi Formulir</h6>
-                    <small class="text-muted">Lengkapi data pendaftaran</small>
+                    <i class="bi bi-credit-card text-success fs-1 mb-2"></i>
+                    <h6 class="mb-0">{{ $buktiFormulirTerkirim && $statusPembayaranFormulir === 'menunggu' ? 'Menunggu Verifikasi' : ($buktiFormulirTerkirim ? 'Lihat Status Pembayaran' : 'Bayar Formulir') }}</h6>
+                    <small class="text-muted">Bayar dan upload bukti pembayaran formulir</small>
                     @if(!empty($statusTahapan[2]['jadwal_label']))
                         <small class="text-info d-block mt-2">
                             <i class="bi bi-calendar-event me-1"></i>{{ $statusTahapan[2]['jadwal_label'] }}
@@ -758,11 +758,11 @@
         
         @if(!($statusTahapan[3]['selesai'] ?? false) && ($statusTahapan[3]['dibuka'] ?? false))
         <div class="col-md-4 mb-3">
-            <a href="{{ $buktiFormulirTerkirim ? route('peserta.pembayaran.status-formulir') : route('peserta.pembayaran.formulir') }}" class="card border-0 shadow-sm text-decoration-none h-100">
+            <a href="{{ route('peserta.formulir.isi') }}" class="card border-0 shadow-sm text-decoration-none h-100">
                 <div class="card-body text-center py-4">
-                    <i class="bi bi-credit-card text-success fs-1 mb-2"></i>
-                    <h6 class="mb-0">{{ $buktiFormulirTerkirim && $statusPembayaranFormulir === 'menunggu' ? 'Menunggu Verifikasi' : ($buktiFormulirTerkirim ? 'Lihat Status Pembayaran' : 'Upload Bukti Bayar') }}</h6>
-                    <small class="text-muted">{{ $buktiFormulirTerkirim ? 'Bukti pembayaran sedang diperiksa panitia' : 'Upload bukti pembayaran formulir' }}</small>
+                    <i class="bi bi-file-earmark-text text-primary fs-1 mb-2"></i>
+                    <h6 class="mb-0">Isi Formulir</h6>
+                    <small class="text-muted">Lengkapi formulir SPMB setelah pembayaran terverifikasi</small>
                     @if(!empty($statusTahapan[3]['jadwal_label']))
                         <small class="text-info d-block mt-2">
                             <i class="bi bi-calendar-event me-1"></i>{{ $statusTahapan[3]['jadwal_label'] }}

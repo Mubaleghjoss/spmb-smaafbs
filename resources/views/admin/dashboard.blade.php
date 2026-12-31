@@ -209,7 +209,7 @@
                         <div class="border rounded-3 p-3 h-100">
                             <div class="text-muted small">Belum Lengkap</div>
                             <div class="h4 mb-0 text-secondary">{{ number_format($k['belum_lengkap'] ?? 0) }}</div>
-                            <div class="text-muted" style="font-size:.7rem">Formulir / bayar Tahap 3</div>
+                            <div class="text-muted" style="font-size:.7rem">Formulir / bayar Tahap 2</div>
                         </div>
                     </div>
                     <div class="col-12">

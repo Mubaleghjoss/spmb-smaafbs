@@ -37,7 +37,7 @@
                                 <div>
                                     <div class="fw-semibold">Formulir Biodata terisi</div>
                                     <div class="small text-muted">
-                                        Tahap 2 — data siswa, orang tua, alamat, dan berkas wajib sudah dilengkapi.
+                                        Tahap 3 — data siswa, orang tua, alamat, dan berkas wajib sudah dilengkapi setelah pembayaran Tahap 2 terverifikasi.
                                     </div>
                                 </div>
                             </div>
@@ -50,7 +50,7 @@
                                 <div>
                                     <div class="fw-semibold">Bukti pembayaran formulir diupload</div>
                                     <div class="small text-muted">
-                                        Tahap 3 — upload bukti transfer senilai tagihan penuh langsung menentukan urutan reservasi.
+                                        Tahap 2 — upload bukti transfer senilai tagihan penuh langsung menentukan urutan reservasi.
                                         Tes online baru terbuka setelah Tim SPMB menyatakan bukti tersebut valid.
                                     </div>
                                 </div>

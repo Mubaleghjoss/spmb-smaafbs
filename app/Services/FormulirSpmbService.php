@@ -81,9 +81,9 @@ class FormulirSpmbService
     /**
      * Submit formulir lengkap.
      *
-     * Tahap 2 tidak lagi menjadi antrean verifikasi manual: peserta yang sudah
-     * mengirim formulir langsung dapat melanjutkan ke pembayaran formulir
-     * (Tahap 3). Pemeriksaan berkas tetap dapat dilakukan panitia pada tahap
+     * Tahap 3 adalah formulir lengkap setelah pembayaran Tahap 2 terverifikasi.
+     * Peserta yang sudah mengirim formulir dapat melanjutkan ke Tes Online
+     * (Tahap 4). Pemeriksaan berkas tetap dapat dilakukan panitia pada tahap
      * wawancara tanpa menahan akses peserta pada tahap ini.
      */
     public function submit(Peserta $peserta): FormulirSpmb
@@ -103,6 +103,11 @@ class FormulirSpmbService
                 'diverifikasi_pada' => now(),
             ]);
             $this->spmbService->selesaikanTahapan($peserta, 2);
+            $peserta->tahapanSpmb?->refresh();
+            if ($peserta->tahapanSpmb && $peserta->tahapanSpmb->tahap_saat_ini < 4) {
+                $peserta->tahapanSpmb->tahap_saat_ini = 4;
+                $peserta->tahapanSpmb->save();
+            }
             Event::dispatch(new ApplicantLifecycleChanged($peserta, 'registration_completed'));
             Event::dispatch(new ApplicantLifecycleChanged($peserta, 'documents_submitted'));
         });
@@ -123,8 +128,13 @@ class FormulirSpmbService
                 'diverifikasi_pada' => now(),
             ]);
 
-            // Selesaikan tahap 2 (Isi Formulir)
+            // Selesaikan tahap internal 2 (Isi Formulir), yang tampil sebagai Tahap 3.
             $this->spmbService->selesaikanTahapan($formulir->peserta, 2, $admin->id);
+            $formulir->peserta->tahapanSpmb?->refresh();
+            if ($formulir->peserta->tahapanSpmb && $formulir->peserta->tahapanSpmb->tahap_saat_ini < 4) {
+                $formulir->peserta->tahapanSpmb->tahap_saat_ini = 4;
+                $formulir->peserta->tahapanSpmb->save();
+            }
             Event::dispatch(new ApplicantLifecycleChanged($formulir->peserta, 'verification_changed', ['status' => 'terverifikasi']));
         });
     }

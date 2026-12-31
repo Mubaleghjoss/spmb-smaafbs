@@ -154,14 +154,14 @@
             <a href="{{ route('peserta.dashboard') }}" class="mbn-sheet-item {{ request()->routeIs('peserta.dashboard') ? 'active' : '' }}">
                 <i class="bi bi-speedometer2"></i><span>Tahap 1 — Dashboard</span>
             </a>
-            @if(\Illuminate\Support\Facades\Route::has('peserta.formulir.isi'))
-            <a href="{{ route('peserta.formulir.isi') }}" class="mbn-sheet-item {{ request()->routeIs('peserta.formulir.*') ? 'active' : '' }}">
-                <i class="bi bi-file-earmark-text"></i><span>Tahap 2 — Formulir</span>
-            </a>
-            @endif
             @if(\Illuminate\Support\Facades\Route::has('peserta.pembayaran.formulir'))
             <a href="{{ route('peserta.pembayaran.formulir') }}" class="mbn-sheet-item {{ request()->routeIs('peserta.pembayaran.formulir') || request()->routeIs('peserta.pembayaran.status-formulir') ? 'active' : '' }}">
-                <i class="bi bi-credit-card"></i><span>Tahap 3 — Pembayaran Formulir</span>
+                <i class="bi bi-credit-card"></i><span>Tahap 2 — Bayar Formulir</span>
+            </a>
+            @endif
+            @if(\Illuminate\Support\Facades\Route::has('peserta.formulir.isi'))
+            <a href="{{ route('peserta.formulir.isi') }}" class="mbn-sheet-item {{ request()->routeIs('peserta.formulir.*') ? 'active' : '' }}">
+                <i class="bi bi-file-earmark-text"></i><span>Tahap 3 — Isi Formulir</span>
             </a>
             @endif
             @if(\Illuminate\Support\Facades\Route::has('ujian.index'))

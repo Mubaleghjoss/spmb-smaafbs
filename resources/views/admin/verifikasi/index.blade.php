@@ -190,8 +190,8 @@
                             $tahapSaatIni = $p->tahapanSpmb?->tahap_saat_ini ?? 1;
                             $deskripsiTahap = [
                                 1 => 'Pendaftaran',
-                                2 => 'Belum Isi Formulir',
-                                3 => 'Pembayaran Formulir',
+                                2 => 'Bayar Formulir',
+                                3 => 'Isi Formulir',
                                 4 => 'Tes Online',
                                 5 => 'Wawancara',
                                 6 => 'Pelunasan',
@@ -360,10 +360,9 @@
                                     
                                     @switch($tahapSaatIni)
                                         @case(2)
-                                            {{-- Tahap 2: pembayaran adalah prerequisite formulir --}}
+                                            {{-- Tahap 2: pembayaran formulir --}}
                                             @php
                                                 $statusBayarFormulir = $bayarFormulir?->status;
-                                                $statusFormulir = $p->formulirSpmb?->status_verifikasi;
                                             @endphp
                                             @if($statusBayarFormulir === 'menunggu')
                                                 <a href="{{ route('admin.verifikasi.pembayaran-formulir') }}" class="btn btn-sm btn-warning">
@@ -373,34 +372,31 @@
                                                 <a href="{{ route('admin.verifikasi.pembayaran-formulir') }}" class="btn btn-sm btn-outline-secondary">
                                                     <i class="bi bi-credit-card me-1"></i>Menunggu Pembayaran
                                                 </a>
-                                            @elseif($statusBayarFormulir === 'terverifikasi' && in_array($statusFormulir, ['terkirim', 'terverifikasi'], true))
-                                                <a href="{{ route('admin.verifikasi.formulir.detail', $p->formulirSpmb) }}" class="btn btn-sm btn-outline-success">
-                                                    <i class="bi bi-file-earmark-check me-1"></i>Formulir Terkirim
-                                                </a>
                                             @else
-                                                @if($p->formulirSpmb)
-                                                    <a href="{{ route('admin.verifikasi.formulir.detail', $p->formulirSpmb) }}" class="btn btn-sm btn-info">
-                                                        <i class="bi bi-pencil-square me-1"></i>Formulir Terbuka
-                                                    </a>
-                                                @else
-                                                    <a href="{{ route('admin.verifikasi.formulir') }}" class="btn btn-sm btn-outline-secondary">
-                                                        <i class="bi bi-file-earmark-x me-1"></i>Formulir Belum Dibuat
-                                                    </a>
-                                                @endif
+                                                <a href="{{ route('admin.verifikasi.pembayaran-formulir') }}" class="btn btn-sm btn-outline-success">
+                                                    <i class="bi bi-check-circle me-1"></i>Pembayaran Terverifikasi
+                                                </a>
                                             @endif
                                             @break
                                         
                                         @case(3)
-                                            {{-- Tahap 3: Verifikasi Pembayaran Formulir --}}
-                                            @if($buktiFormulirValid)
-                                                <a href="{{ route('admin.verifikasi.pembayaran-formulir') }}" 
-                                                   class="btn btn-sm btn-{{ $bayarFormulir->status === 'menunggu' ? 'warning' : 'outline-success' }}">
-                                                    <i class="bi bi-credit-card me-1"></i>{{ $bayarFormulir->status === 'menunggu' ? 'Verifikasi Pembayaran' : 'Lihat Bukti Pembayaran' }}
+                                            {{-- Tahap 3: isi dan review formulir --}}
+                                            @php $statusFormulir = $p->formulirSpmb?->status_verifikasi; @endphp
+                                            @if(!$bayarFormulir || $bayarFormulir->status !== 'terverifikasi')
+                                                <a href="{{ route('admin.verifikasi.pembayaran-formulir') }}" class="btn btn-sm btn-outline-secondary">
+                                                    <i class="bi bi-lock me-1"></i>Menunggu Pembayaran Tahap 2
+                                                </a>
+                                            @elseif(in_array($statusFormulir, ['terkirim', 'terverifikasi'], true) && $p->formulirSpmb)
+                                                <a href="{{ route('admin.verifikasi.formulir.detail', $p->formulirSpmb) }}" class="btn btn-sm btn-outline-success">
+                                                    <i class="bi bi-file-earmark-check me-1"></i>Formulir Terkirim
+                                                </a>
+                                            @elseif($p->formulirSpmb)
+                                                <a href="{{ route('admin.verifikasi.formulir.detail', $p->formulirSpmb) }}" class="btn btn-sm btn-info">
+                                                    <i class="bi bi-pencil-square me-1"></i>Formulir Terbuka
                                                 </a>
                                             @else
-                                                <a href="{{ route('admin.verifikasi.pembayaran-formulir') }}"
-                                                   class="btn btn-sm btn-outline-secondary">
-                                                    <i class="bi bi-credit-card me-1"></i>Belum Upload Bukti
+                                                <a href="{{ route('admin.verifikasi.formulir') }}" class="btn btn-sm btn-outline-secondary">
+                                                    <i class="bi bi-file-earmark-x me-1"></i>Formulir Belum Dibuat
                                                 </a>
                                             @endif
                                             @break

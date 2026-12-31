@@ -90,13 +90,13 @@
                         <div class="tahap-num" style="background:#0ea5e9">2</div>
                         <div class="flex-grow-1">
                             <div class="d-flex justify-content-between align-items-start">
-                                <h6 class="fw-bold mb-1"><i class="bi bi-file-earmark-text me-1"></i>Isi Formulir</h6>
-                                @if(($statistik['formulir_menunggu']??0)>0)<span class="tahap-badge-antre">{{ $statistik['formulir_menunggu'] }} menunggu</span>@else<span class="tahap-badge-ok">Aman</span>@endif
+                                <h6 class="fw-bold mb-1"><i class="bi bi-credit-card me-1"></i>Bayar Formulir SPMB</h6>
+                                @if(($statistik['pembayaran_menunggu']??0)>0)<span class="tahap-badge-antre">{{ $statistik['pembayaran_menunggu'] }} menunggu</span>@else<span class="tahap-badge-ok">Aman</span>@endif
                             </div>
-                            <div class="mb-3 small"><span class="peran-chip chip-peserta"><i class="bi bi-person"></i>Peserta</span> mengisi formulir lengkap setelah pembayaran formulir terverifikasi. <span class="peran-chip chip-admin"><i class="bi bi-shield-check"></i>Admin</span> memantau kelengkapan dan riwayat.</div>
+                            <div class="mb-3 small"><span class="peran-chip chip-peserta"><i class="bi bi-person"></i>Peserta</span> transfer dan upload bukti pembayaran formulir. <span class="peran-chip chip-admin"><i class="bi bi-shield-check"></i>Admin</span> verifikasi pembayaran.</div>
                             <div class="d-flex flex-wrap gap-2">
-                                <a href="{{ route('admin.verifikasi.index', ['tahap' => 2, 'antrean' => 0]) }}" class="btn-aksi btn-extra"><i class="bi bi-people me-1"></i>Lihat Peserta Tahap 2</a>
-                                <a href="{{ route('admin.pengaturan.spmb') }}?tab=tahap2" class="btn-aksi btn-atur"><i class="bi bi-gear me-1"></i>Atur Jadwal/Teks</a>
+                                <a href="{{ route('admin.verifikasi.pembayaran-formulir') }}" class="btn-aksi btn-verif"><i class="bi bi-clipboard-check me-1"></i>Verifikasi Pembayaran</a>
+                                <a href="{{ route('admin.pengaturan.spmb') }}?tab=tahap2" class="btn-aksi btn-atur"><i class="bi bi-gear me-1"></i>Rekening &amp; Biaya</a>
                             </div>
                         </div>
                     </div>
@@ -112,13 +112,13 @@
                         <div class="tahap-num" style="background:#f59e0b">3</div>
                         <div class="flex-grow-1">
                             <div class="d-flex justify-content-between align-items-start">
-                                <h6 class="fw-bold mb-1"><i class="bi bi-credit-card me-1"></i>Pembayaran Formulir</h6>
-                                @if(($statistik['pembayaran_menunggu']??0)>0)<span class="tahap-badge-antre">{{ $statistik['pembayaran_menunggu'] }} menunggu</span>@else<span class="tahap-badge-ok">Aman</span>@endif
+                                <h6 class="fw-bold mb-1"><i class="bi bi-file-earmark-text me-1"></i>Isi Formulir SPMB</h6>
+                                @if(($statistik['formulir_menunggu']??0)>0)<span class="tahap-badge-antre">{{ $statistik['formulir_menunggu'] }} menunggu</span>@else<span class="tahap-badge-ok">Aman</span>@endif
                             </div>
-                            <div class="mb-3 small"><span class="peran-chip chip-peserta"><i class="bi bi-person"></i>Peserta</span> upload bukti transfer. <span class="peran-chip chip-admin"><i class="bi bi-shield-check"></i>Admin</span> verifikasi pembayaran.</div>
+                            <div class="mb-3 small"><span class="peran-chip chip-peserta"><i class="bi bi-person"></i>Peserta</span> mengisi formulir lengkap setelah pembayaran Tahap 2 terverifikasi. <span class="peran-chip chip-admin"><i class="bi bi-shield-check"></i>Admin</span> memantau kelengkapan dan riwayat.</div>
                             <div class="d-flex flex-wrap gap-2">
-                                <a href="{{ route('admin.verifikasi.pembayaran-formulir') }}" class="btn-aksi btn-verif"><i class="bi bi-clipboard-check me-1"></i>Verifikasi Pembayaran</a>
-                                <a href="{{ route('admin.pengaturan.spmb') }}?tab=tahap3" class="btn-aksi btn-atur"><i class="bi bi-gear me-1"></i>Rekening &amp; Biaya</a>
+                                <a href="{{ route('admin.verifikasi.index', ['tahap' => 3, 'antrean' => 0]) }}" class="btn-aksi btn-extra"><i class="bi bi-people me-1"></i>Lihat Peserta Tahap 3</a>
+                                <a href="{{ route('admin.pengaturan.spmb') }}?tab=tahap3" class="btn-aksi btn-atur"><i class="bi bi-gear me-1"></i>Atur Jadwal/Teks</a>
                             </div>
                         </div>
                     </div>

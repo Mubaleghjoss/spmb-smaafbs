@@ -25,8 +25,8 @@
                     $tahapSaatIni = $peserta->tahapanSpmb?->tahap_saat_ini ?? 1;
                     $tahapanLabel = [
                         1 => ['label' => 'Daftar', 'icon' => 'bi-person-plus'],
-                        2 => ['label' => 'Formulir', 'icon' => 'bi-file-earmark-text'],
-                        3 => ['label' => 'Bayar Formulir', 'icon' => 'bi-credit-card'],
+                        2 => ['label' => 'Bayar Formulir', 'icon' => 'bi-credit-card'],
+                                                3 => ['label' => 'Isi Formulir', 'icon' => 'bi-file-earmark-text'],
                         4 => ['label' => 'Tes Online', 'icon' => 'bi-journal-check'],
                         5 => ['label' => 'Wawancara', 'icon' => 'bi-people'],
                         6 => ['label' => 'Pelunasan', 'icon' => 'bi-cash-stack'],
@@ -114,7 +114,7 @@
             {{-- TAHAP 2: Formulir SPMB --}}
             <div class="card border-0 shadow-sm mb-4">
                 <div class="card-header bg-info text-white d-flex justify-content-between align-items-center">
-                    <h6 class="mb-0"><i class="bi bi-2-circle me-2"></i>Tahap 2: Formulir SPMB</h6>
+                    <h6 class="mb-0"><i class="bi bi-2-circle me-2"></i>Tahap 2: Bayar Formulir</h6>
                     @if($peserta->formulirSpmb)
                         <a href="{{ route('admin.verifikasi.formulir.detail', $peserta->formulirSpmb) }}" class="btn btn-sm btn-light">
                             <i class="bi bi-eye me-1"></i>Detail
@@ -193,7 +193,7 @@
             {{-- TAHAP 3: Pembayaran Formulir --}}
             <div class="card border-0 shadow-sm mb-4">
                 <div class="card-header bg-warning">
-                    <h6 class="mb-0"><i class="bi bi-3-circle me-2"></i>Tahap 3: Pembayaran Formulir</h6>
+                    <h6 class="mb-0"><i class="bi bi-3-circle me-2"></i>Tahap 3: Isi Formulir SPMB</h6>
                 </div>
                 <div class="card-body">
                     @php
