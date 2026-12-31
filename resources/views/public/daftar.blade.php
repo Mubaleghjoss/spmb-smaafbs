@@ -340,16 +340,16 @@
                                     </div>
                                 </div>
                                 <div class="mb-3">
-                                    <label class="form-label">Daerah Biaya Formulir <span class="text-danger">*</span></label>
+                                    <label class="form-label">Daerah <span class="text-danger">*</span></label>
                                     <select name="domisili_biaya" class="form-select" x-model="domisiliBiaya" required>
-                                        <option value="">-- Pilih daerah biaya --</option>
-                                        <option value="dalam_tangerang_kota">Dalam Tangerang Kota</option>
-                                        <option value="luar_tangerang_kota">Lainnya / Luar Tangerang Kota</option>
+                                        <option value="">-- Pilih daerah --</option>
+                                        <option value="dalam_tangerang_kota">Tangerang Kota</option>
+                                        <option value="luar_tangerang_kota">Luar Tangerang Kota</option>
                                     </select>
                                 </div>
                                 <div class="mb-3" x-show="domisiliBiaya === 'luar_tangerang_kota'" x-cloak>
-                                    <label class="form-label">Nama Daerah/Kota <span class="text-danger">*</span></label>
-                                    <input type="text" name="nama_daerah_luar" class="form-control" value="{{ old('nama_daerah_luar') }}" :required="domisiliBiaya === 'luar_tangerang_kota'">
+                                    <label class="form-label">Nama Daerah <span class="text-danger">*</span></label>
+                                    <input type="text" name="nama_daerah_luar" class="form-control" value="{{ old('nama_daerah_luar') }}" placeholder="Nama daerah selain Tangerang Kota" :required="domisiliBiaya === 'luar_tangerang_kota'">
                                 </div>
 
                                 <div class="d-flex gap-2 mt-2">

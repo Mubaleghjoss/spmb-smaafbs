@@ -19,6 +19,11 @@ class PrepaymentRegistrationFlowTest extends TestCase
         self::assertStringContainsString('name="desa"', $view);
         self::assertStringContainsString('name="domisili_biaya"', $view);
         self::assertStringContainsString('name="nama_daerah_luar"', $view);
+        self::assertStringContainsString('>Daerah <span class="text-danger">*</span>', $view);
+        self::assertStringContainsString('>Tangerang Kota</option>', $view);
+        self::assertStringContainsString('>Luar Tangerang Kota</option>', $view);
+        self::assertStringContainsString('placeholder="Nama daerah selain Tangerang Kota"', $view);
+        self::assertStringNotContainsString('Daerah Biaya Formulir', $view);
     }
 
     public function test_new_registration_can_pay_before_full_form_and_form_is_locked_until_verified(): void
