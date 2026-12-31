@@ -325,6 +325,32 @@
                                         <input type="text" name="nisn" class="form-control" inputmode="numeric" value="{{ old('nisn') }}">
                                     </div>
                                 </div>
+                                <div class="alert alert-info py-2 small mb-3">
+                                    <i class="bi bi-info-circle me-1"></i>
+                                    Data sambung ini dipakai untuk menghitung biaya formulir dan akan otomatis muncul kembali saat Anda mengisi formulir lengkap.
+                                </div>
+                                <div class="row g-2">
+                                    <div class="col-sm-4 mb-3">
+                                        <label class="form-label">Kelompok Sambung <span class="text-danger">*</span></label>
+                                        <input type="text" name="kelompok" class="form-control" value="{{ old('kelompok') }}" required>
+                                    </div>
+                                    <div class="col-sm-4 mb-3">
+                                        <label class="form-label">Desa <span class="text-danger">*</span></label>
+                                        <input type="text" name="desa" class="form-control" value="{{ old('desa') }}" required>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Daerah Biaya Formulir <span class="text-danger">*</span></label>
+                                    <select name="domisili_biaya" class="form-select" x-model="domisiliBiaya" required>
+                                        <option value="">-- Pilih daerah biaya --</option>
+                                        <option value="dalam_tangerang_kota">Dalam Tangerang Kota</option>
+                                        <option value="luar_tangerang_kota">Lainnya / Luar Tangerang Kota</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3" x-show="domisiliBiaya === 'luar_tangerang_kota'" x-cloak>
+                                    <label class="form-label">Nama Daerah/Kota <span class="text-danger">*</span></label>
+                                    <input type="text" name="nama_daerah_luar" class="form-control" value="{{ old('nama_daerah_luar') }}" :required="domisiliBiaya === 'luar_tangerang_kota'">
+                                </div>
 
                                 <div class="d-flex gap-2 mt-2">
                                     <button type="button" class="btn btn-outline-secondary" @click="prev()"><i class="bi bi-arrow-left"></i></button>
@@ -488,6 +514,7 @@ function wizardDaftar(periode, tahunDefault, gelombangLama, jenisLama, kelasLama
         telSiswa: telS || '',
         telAyah: telA || '',
         telIbu: telI || '',
+        domisiliBiaya: @js(old('domisili_biaya', '')),
         setuju: false,
         loading: false,
         get selectedTahun() { return this.periode.find(t => t.id === this.tahunAjaranId) ?? null; },

@@ -32,6 +32,10 @@ class FormulirController extends Controller
                 ->with('error', 'Selesaikan pendaftaran akun terlebih dahulu');
         }
 
+        if ($redirect = $this->redirectJikaBelumBayar($peserta)) {
+            return $redirect;
+        }
+
         // Jika sudah submit dan menunggu/terverifikasi, redirect ke review
         if ($formulir && in_array($formulir->status_verifikasi, ['menunggu', 'terverifikasi'])) {
             return redirect()->route('peserta.formulir.review');
@@ -46,6 +50,10 @@ class FormulirController extends Controller
     public function simpan(Request $request): RedirectResponse
     {
         $peserta = Peserta::find(session('peserta_id'));
+
+        if ($redirect = $this->redirectJikaBelumBayar($peserta)) {
+            return $redirect;
+        }
 
         $aturan = $this->formulirService->validasi($request->all());
         if ($peserta->jenis_pendaftaran === Peserta::JENIS_PINDAHAN) {
@@ -107,6 +115,9 @@ class FormulirController extends Controller
     public function review(): View|RedirectResponse
     {
         $peserta = Peserta::with('tahapanSpmb')->find(session('peserta_id'));
+        if ($redirect = $this->redirectJikaBelumBayar($peserta)) {
+            return $redirect;
+        }
         $formulir = $this->formulirService->ambilFormulir($peserta);
 
         if (! $formulir) {
@@ -138,6 +149,9 @@ class FormulirController extends Controller
     public function uploadBerkas(Request $request): RedirectResponse
     {
         $peserta = Peserta::find(session('peserta_id'));
+        if ($redirect = $this->redirectJikaBelumBayar($peserta)) {
+            return $redirect;
+        }
         $formulir = $this->formulirService->ambilFormulir($peserta);
 
         if (! $formulir) {
@@ -189,6 +203,9 @@ class FormulirController extends Controller
     public function updateDataFisik(Request $request): RedirectResponse
     {
         $peserta = Peserta::with('tahapanSpmb')->find(session('peserta_id'));
+        if ($redirect = $this->redirectJikaBelumBayar($peserta)) {
+            return $redirect;
+        }
         $formulir = $this->formulirService->ambilFormulir($peserta);
 
         if (! $formulir) {
@@ -223,6 +240,40 @@ class FormulirController extends Controller
 
         return redirect()->route('peserta.formulir.review')
             ->with('sukses', 'Data formulir berhasil diperbarui');
+    }
+
+    private function alurBayarDulu(Peserta $peserta): bool
+    {
+        $formulir = $this->formulirService->ambilFormulir($peserta);
+
+        return filled($formulir?->kelompok)
+            && filled($formulir?->desa)
+            && in_array($formulir?->domisili_biaya, [
+                \App\Models\FormulirSpmb::DOMISILI_DALAM_TANGERANG_KOTA,
+                \App\Models\FormulirSpmb::DOMISILI_LUAR_TANGERANG_KOTA,
+            ], true)
+            && ($formulir?->domisili_biaya !== \App\Models\FormulirSpmb::DOMISILI_LUAR_TANGERANG_KOTA
+                || filled($formulir?->nama_daerah_luar))
+            && ! $peserta->tahapanSelesai(2);
+    }
+
+    private function redirectJikaBelumBayar(Peserta $peserta): ?RedirectResponse
+    {
+        if (! $this->alurBayarDulu($peserta)) {
+            return null;
+        }
+
+        $pembayaran = app(\App\Services\PembayaranService::class)
+            ->ambilPembayaranPeserta($peserta, 'formulir');
+
+        if ($pembayaran?->status === 'terverifikasi') {
+            return null;
+        }
+
+        return redirect()->route($pembayaran ? 'peserta.pembayaran.status-formulir' : 'peserta.pembayaran.formulir')
+            ->with('error', $pembayaran
+                ? 'Formulir lengkap terbuka setelah pembayaran formulir diverifikasi panitia.'
+                : 'Silakan bayar formulir terlebih dahulu sebelum mengisi formulir lengkap.');
     }
 
     /**

@@ -106,6 +106,10 @@ class PendaftaranController extends Controller
             'nama_ayah' => 'nullable|string|max:255',
             'nama_ibu' => 'nullable|string|max:255',
             'alamat_kota' => 'nullable|string|max:100',
+            'kelompok' => 'required|string|max:100',
+            'desa' => 'required|string|max:100',
+            'domisili_biaya' => 'required|in:dalam_tangerang_kota,luar_tangerang_kota',
+            'nama_daerah_luar' => 'nullable|required_if:domisili_biaya,luar_tangerang_kota|string|max:100',
             'nisn' => 'nullable|string|max:20',
         ], [
             'nama.required' => 'Nama lengkap wajib diisi',
@@ -115,6 +119,11 @@ class PendaftaranController extends Controller
             'kelas_tujuan.required' => 'Kelas tujuan wajib dipilih',
             'jenis_kelamin.required' => 'Jenis kelamin wajib dipilih',
             'asal_sekolah.required' => 'Asal sekolah wajib diisi',
+            'kelompok.required' => 'Kelompok wajib diisi',
+            'desa.required' => 'Desa wajib diisi',
+
+            'domisili_biaya.required' => 'Daerah biaya wajib dipilih',
+            'nama_daerah_luar.required_if' => 'Nama daerah wajib diisi jika memilih Lainnya',
             'nama_kontak_sekolah.required_if' => 'Nama operator atau bagian kesiswaan sekolah asal wajib diisi untuk jalur pindahan',
             'telepon_kontak_sekolah.required_if' => 'No. HP/WhatsApp operator atau bagian kesiswaan sekolah asal wajib diisi untuk jalur pindahan',
             'setuju.required' => 'Anda harus menyetujui syarat dan ketentuan',
@@ -175,6 +184,10 @@ class PendaftaranController extends Controller
                 'telepon_ayah' => $request->telepon_ayah,
                 'telepon_ibu' => $request->telepon_ibu,
                 'alamat_kota' => $request->alamat_kota,
+                'kelompok' => $request->kelompok,
+                'desa' => $request->desa,
+                'domisili_biaya' => $request->domisili_biaya,
+                'nama_daerah_luar' => $request->nama_daerah_luar,
                 'nisn' => $request->nisn,
                 'tanggal_daftar' => now()->format('Y-m-d'),
             ], fn($v) => $v !== null && $v !== ''));

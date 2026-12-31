@@ -198,6 +198,12 @@
             && $pembayaranFormulir->status !== 'ditolak';
         $statusPembayaranFormulir = $pembayaranFormulir?->status;
         [$alasanBelumLengkap, $saranStatus, $aksiStatusUrl, $aksiStatusLabel] = match (true) {
+            ($alurBayarDulu ?? false) && !($pembayaranFormulir?->status === 'terverifikasi') => [
+                'Pembayaran formulir belum terverifikasi',
+                $pembayaranFormulir ? 'Bukti pembayaran sedang menunggu verifikasi panitia.' : 'Upload bukti pembayaran formulir terlebih dahulu. Setelah terverifikasi, formulir lengkap akan terbuka.',
+                $pembayaranFormulir ? route('peserta.pembayaran.status-formulir') : route('peserta.pembayaran.formulir'),
+                $pembayaranFormulir ? 'Lihat Status Pembayaran' : 'Bayar Formulir',
+            ],
             !($tahapan->tahap_1_selesai ?? false) => [
                 'Tahap 1 belum selesai',
                 'Lengkapi data awal pendaftaran terlebih dahulu agar formulir biodata dapat dibuka.',
@@ -224,6 +230,22 @@
             ],
         };
     @endphp
+    @if(($alurBayarDulu ?? false) && !($pembayaranFormulir?->status === 'terverifikasi'))
+        <div class="alert alert-warning border-0 shadow-sm mb-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div>
+                <strong><i class="bi bi-credit-card me-1"></i>Bayar Formulir Terlebih Dahulu</strong>
+                <span class="d-block small">Akun Anda sudah aktif. Setelah bukti pembayaran diverifikasi panitia, formulir lengkap akan terbuka dan data kelompok/desa/daerah awal akan tetap terisi otomatis.</span>
+                @if($pembayaranFormulir?->status === 'menunggu')
+                    <span class="badge bg-warning text-dark mt-2">Menunggu Verifikasi Pembayaran</span>
+                @elseif($pembayaranFormulir?->status === 'ditolak')
+                    <span class="badge bg-danger mt-2">Bukti Ditolak — Silakan Upload Ulang</span>
+                @endif
+            </div>
+            <a href="{{ $pembayaranFormulir ? route('peserta.pembayaran.status-formulir') : route('peserta.pembayaran.formulir') }}" class="btn btn-warning text-dark">
+                <i class="bi bi-arrow-right me-1"></i>{{ $pembayaranFormulir ? 'Lihat Status Pembayaran' : 'Bayar Formulir' }}
+            </a>
+        </div>
+    @endif
     @if($sk === \App\Models\Peserta::STATUS_KUOTA_WAITING)
         <div class="alert alert-warning border-0 shadow-sm mb-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
             <div>

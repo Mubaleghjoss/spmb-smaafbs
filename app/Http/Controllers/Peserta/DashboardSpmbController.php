@@ -57,6 +57,8 @@ class DashboardSpmbController extends Controller
 
         $berkasBelumLengkap = $this->hitungBerkasBelumLengkap($peserta->formulirSpmb);
         $kelengkapanPascakelulusan = $this->buildKelengkapanPascakelulusan($peserta);
+        $alurBayarDulu = $this->alurBayarDulu($peserta);
+        $pembayaranFormulir = $peserta->pembayaran->firstWhere('jenis', 'formulir');
 
         // Daftar kontak Tim SPMB (untuk tombol "Kabari" saat formulir menunggu verifikasi)
         $pengaturanService = app(\App\Services\PengaturanService::class);
@@ -76,6 +78,8 @@ class DashboardSpmbController extends Controller
             'tesTahap4Items' => $tesTahap4Items,
             'berkasBelumLengkap' => $berkasBelumLengkap,
             'kelengkapanPascakelulusan' => $kelengkapanPascakelulusan,
+            'alurBayarDulu' => $alurBayarDulu,
+            'pembayaranFormulir' => $pembayaranFormulir,
             'kontakTimSpmb' => $kontakTimSpmb,
             'whatsappSpmb' => $whatsappSpmb,
             'spmb' => $spmb,
@@ -832,5 +836,20 @@ class DashboardSpmbController extends Controller
     {
         return ($peserta->tahapanSpmb?->status_kelulusan === 'lulus')
             && (bool) ($peserta->tahapanSpmb?->tahap_7_selesai ?? false);
+    }
+
+    private function alurBayarDulu(Peserta $peserta): bool
+    {
+        $formulir = $peserta->formulirSpmb;
+
+        return filled($formulir?->kelompok)
+            && filled($formulir?->desa)
+            && in_array($formulir?->domisili_biaya, [
+                \App\Models\FormulirSpmb::DOMISILI_DALAM_TANGERANG_KOTA,
+                \App\Models\FormulirSpmb::DOMISILI_LUAR_TANGERANG_KOTA,
+            ], true)
+            && ($formulir?->domisili_biaya !== \App\Models\FormulirSpmb::DOMISILI_LUAR_TANGERANG_KOTA
+                || filled($formulir?->nama_daerah_luar))
+            && ! $peserta->tahapanSelesai(2);
     }
 }

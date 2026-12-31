@@ -22,7 +22,7 @@ class PembayaranController extends Controller
 
     public function uploadBuktiFormulir(): View|RedirectResponse
     {
-        $peserta = Peserta::with('tahapanSpmb')->find(session('peserta_id'));
+        $peserta = Peserta::with(['tahapanSpmb', 'formulirSpmb'])->find(session('peserta_id'));
         if (! $this->bolehAksesUploadFormulir($peserta)) {
             return redirect()->route('peserta.dashboard')
                 ->with('error', 'Selesaikan formulir terlebih dahulu sebelum upload bukti pembayaran.');
@@ -56,7 +56,7 @@ class PembayaranController extends Controller
             'bukti.max' => 'Ukuran file maksimal 2MB',
         ]);
 
-        $peserta = Peserta::with('tahapanSpmb')->find(session('peserta_id'));
+        $peserta = Peserta::with(['tahapanSpmb', 'formulirSpmb'])->find(session('peserta_id'));
         if (! $this->bolehAksesUploadFormulir($peserta)) {
             return redirect()->route('peserta.dashboard')
                 ->with('error', 'Selesaikan formulir terlebih dahulu sebelum upload bukti pembayaran.');
@@ -115,7 +115,7 @@ class PembayaranController extends Controller
      */
     public function uploadBuktiPelunasan(): View|RedirectResponse
     {
-        $peserta = Peserta::with('tahapanSpmb')->find(session('peserta_id'));
+        $peserta = Peserta::with(['tahapanSpmb', 'formulirSpmb'])->find(session('peserta_id'));
 
         // Peserta lulus final tetap boleh upload jika data pembayaran terlewat.
         if (! $peserta->tahapanSelesai(5) && ! $this->sudahLulusFinal($peserta)) {
@@ -159,7 +159,7 @@ class PembayaranController extends Controller
             'nominal.numeric' => 'Nominal harus berupa angka',
         ]);
 
-        $peserta = Peserta::with('tahapanSpmb')->find(session('peserta_id'));
+        $peserta = Peserta::with(['tahapanSpmb', 'formulirSpmb'])->find(session('peserta_id'));
         if (! $peserta->tahapanSelesai(5) && ! $this->sudahLulusFinal($peserta)) {
             return redirect()->route('peserta.dashboard')
                 ->with('error', 'Selesaikan tahap wawancara terlebih dahulu');
@@ -261,9 +261,24 @@ class PembayaranController extends Controller
 
     private function bolehAksesUploadFormulir(Peserta $peserta): bool
     {
-        return $peserta->tahapanSelesai(2)
+        return $this->dataAwalSiapUntukPembayaran($peserta)
+            || $peserta->tahapanSelesai(2)
             || $peserta->tahapanSelesai(3)
             || $this->sudahLulusFinal($peserta);
+    }
+
+    private function dataAwalSiapUntukPembayaran(Peserta $peserta): bool
+    {
+        $formulir = $peserta->formulirSpmb;
+
+        return filled($formulir?->kelompok)
+            && filled($formulir?->desa)
+            && in_array($formulir?->domisili_biaya, [
+                \App\Models\FormulirSpmb::DOMISILI_DALAM_TANGERANG_KOTA,
+                \App\Models\FormulirSpmb::DOMISILI_LUAR_TANGERANG_KOTA,
+            ], true)
+            && ($formulir?->domisili_biaya !== \App\Models\FormulirSpmb::DOMISILI_LUAR_TANGERANG_KOTA
+                || filled($formulir?->nama_daerah_luar));
     }
 
     private function sudahLulusFinal(Peserta $peserta): bool
