@@ -527,11 +527,25 @@ class DashboardSpmbController extends Controller
         if ($tahap === 1) {
             return $result;
         }
-        
-        // Tahap sebelumnya harus selesai
+
+        $paymentFirst = ($tahapanPeserta?->tahap_1_selesai ?? false)
+            && !($tahapanPeserta?->tahap_2_selesai ?? false)
+            && !($tahapanPeserta?->tahap_3_selesai ?? false);
+
+        if ($paymentFirst && $tahap === 2) {
+            $result['dibuka'] = false;
+            $result['alasan'] = 'Verifikasi pembayaran formulir diperlukan sebelum mengisi formulir lengkap';
+            return $result;
+        }
+
+        // Tahap sebelumnya harus selesai, kecuali payment-first membuka Tahap 3.
         $tahapSebelumnya = $tahap - 1;
-        $kolomSebelumnya = "tahap_{$tahapSebelumnya}_selesai";
-        if (!($tahapanPeserta?->$kolomSebelumnya ?? false)) {
+        if ($paymentFirst && $tahap === 3) {
+            // payment-first: tahap pembayaran dibuka langsung setelah akun dibuat.
+            $tahapSebelumnya = null;
+        }
+        $kolomSebelumnya = $tahapSebelumnya === null ? null : "tahap_{$tahapSebelumnya}_selesai";
+        if ($tahapSebelumnya !== null && !($tahapanPeserta?->$kolomSebelumnya ?? false)) {
             $result['dibuka'] = false;
             $result['alasan'] = 'Selesaikan tahap sebelumnya terlebih dahulu';
             return $result;
