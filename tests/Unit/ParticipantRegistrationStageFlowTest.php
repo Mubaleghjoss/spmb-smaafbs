@@ -14,13 +14,14 @@ class ParticipantRegistrationStageFlowTest extends TestCase
         $dashboard = file_get_contents(__DIR__.'/../../app/Http/Controllers/Peserta/DashboardSpmbController.php');
         $paymentService = file_get_contents(__DIR__.'/../../app/Services/PembayaranService.php');
 
-        self::assertStringContainsString("'tahap_saat_ini' => 3", $registration);
+        self::assertStringContainsString("'tahap_saat_ini' => 2", $registration);
         self::assertStringContainsString("'tahap_1_selesai' => true", $registration);
         self::assertStringContainsString("'tahap_2_selesai' => false", $registration);
         self::assertStringContainsString("'tahap_3_selesai' => false", $registration);
         self::assertStringContainsString('bolehAksesUploadFormulir', $payment);
         self::assertStringContainsString('redirectJikaBelumBayar', $form);
         self::assertStringContainsString('tandaiTahapanSelesaiTanpaMemajukan', $paymentService);
-        self::assertStringContainsString('payment-first', $dashboard);
+        self::assertStringContainsString("2 => ['internal' => 2", $dashboard);
+        self::assertStringContainsString("3 => ['internal' => 4", $dashboard);
     }
 }

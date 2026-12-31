@@ -192,11 +192,11 @@ class PendaftaranController extends Controller
                 'tanggal_daftar' => now()->format('Y-m-d'),
             ], fn($v) => $v !== null && $v !== ''));
 
-            // Tahapan: akun (1) selesai, pembayaran formulir dibuka lebih dulu.
-            // Formulir lengkap baru dibuka setelah pembayaran terverifikasi.
+            // Tahapan peserta: akun (1) selesai, lalu masuk Tahap 2.
+            // Pembayaran formulir merupakan bagian dari Tahap 2.
             TahapanSpmb::create([
                 'peserta_id' => $peserta->id,
-                'tahap_saat_ini' => 3,
+                'tahap_saat_ini' => 2,
                 'tahap_1_selesai' => true,
                 'tahap_2_selesai' => false,
                 'tahap_3_selesai' => false,
